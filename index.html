@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14261d">
-  <title>WILDGROVE — The Wilds Are in Your Hand</title>
+  <meta name="theme-color" content="#12251b">
+  <title>WILDGROVE — Build a living hand</title>
   <style>
     :root {
-      --night: #12231b;
-      --deep: #172d22;
+      --night: #12231a;
+      --deep: #172d21;
       --felt: #24402e;
       --felt-light: #31543a;
       --cream: #f5ebd2;
@@ -20,101 +20,78 @@
       --green: #83b468;
       --brown: #b78356;
       --red: #d66b61;
-      --violet: #9c83a5;
       --line: #57714e;
-      --mono: "Courier New", Courier, monospace;
+      --mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Courier New", monospace;
     }
 
     * { box-sizing: border-box; }
     html { min-width: 320px; background: var(--night); }
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      color: var(--cream);
-      background: var(--night);
-      font: 14px/1.35 var(--mono);
-      image-rendering: pixelated;
-    }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--cream); background: var(--night); font: 14px/1.35 var(--mono); }
     button { font: inherit; }
-    button:focus-visible, [tabindex="0"]:focus-visible {
-      outline: 3px solid #fff3a8;
-      outline-offset: 3px;
-    }
+    button:focus-visible, [tabindex="0"]:focus-visible { outline: 3px solid #fff3a8; outline-offset: 3px; }
     .screen { display: none; min-height: 100vh; }
     .screen.active { display: block; }
-    .screen.centered.active { display: grid; place-items: center; padding: 22px; }
+    .screen.centered.active { display: grid; place-items: center; padding: 20px; }
+    .kicker { color: var(--gold); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .muted { color: var(--muted); font-size: 11px; }
     .pixel-button {
       min-height: 44px;
-      padding: 10px 15px;
+      padding: 9px 14px;
       border: 2px solid #ffe29a;
       border-radius: 2px;
       color: #233225;
       background: var(--gold);
       box-shadow: 4px 4px 0 #0b1710;
       font-weight: 900;
-      letter-spacing: .055em;
+      letter-spacing: .04em;
       text-transform: uppercase;
       cursor: pointer;
       transition: transform .12s, filter .12s, box-shadow .12s;
     }
     .pixel-button:hover:not(:disabled) { transform: translate(-2px, -2px); filter: brightness(1.08); }
     .pixel-button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0b1710; }
-    .pixel-button:disabled { opacity: .42; cursor: not-allowed; }
-    .pixel-button.secondary { color: var(--cream); background: #35533c; border-color: #78915f; }
-    .pixel-button.subtle { min-height: 38px; padding: 7px 10px; color: var(--muted); background: #1b3024; border-color: #4c6748; font-size: 11px; }
-    .kicker { color: var(--gold); font-size: 10px; letter-spacing: .17em; text-transform: uppercase; }
-    .screen-heading { margin: 0; font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
-    .mono-muted { color: var(--muted); font-size: 11px; }
+    .pixel-button:disabled { opacity: .43; cursor: not-allowed; }
+    .pixel-button.blue { color: white; border-color: #83cff0; background: #2388c8; }
+    .pixel-button.red { color: white; border-color: #edaaa0; background: #bc594d; }
+    .pixel-button.secondary { color: var(--cream); border-color: #78915f; background: #35533c; }
+    .pixel-button.subtle { min-height: 38px; padding: 6px 10px; color: var(--muted); border-color: #4c6748; background: #1b3024; font-size: 10px; }
 
-    /* Title */
+    /* Opening screen */
     #title-screen {
-      overflow: hidden;
       position: relative;
+      overflow: hidden;
       align-items: center;
       justify-items: center;
-      padding: 26px;
+      padding: 24px;
       background:
         radial-gradient(ellipse at 50% 80%, #51734333, transparent 47%),
-        linear-gradient(180deg, #193527 0%, #11231a 78%, #0c1912 100%);
+        linear-gradient(180deg, #193527, #11231a 78%, #0c1912);
     }
     #title-screen::before {
       position: absolute;
       inset: 0;
       content: "";
-      opacity: .23;
+      opacity: .2;
       pointer-events: none;
       background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 5px);
       mask-image: linear-gradient(transparent, black 80%);
     }
     .title-scene { position: relative; z-index: 1; width: min(760px, 100%); text-align: center; }
-    .title-logo {
-      margin: 5px 0 9px;
-      color: var(--cream);
-      font-size: clamp(42px, 9vw, 82px);
-      line-height: .9;
-      letter-spacing: .05em;
-      text-shadow: 5px 5px 0 #263d2b, 9px 9px 0 #0b1710;
-    }
-    .title-line { margin: 15px 0 26px; color: #d1d2b2; letter-spacing: .1em; }
+    .title-logo { margin: 5px 0 9px; color: var(--cream); font-size: clamp(42px, 9vw, 82px); line-height: .9; letter-spacing: .05em; text-shadow: 5px 5px 0 #263d2b, 9px 9px 0 #0b1710; }
+    .title-line { margin: 14px 0 24px; color: #d1d2b2; letter-spacing: .07em; }
     .forest-scene { display: block; width: min(590px, 96%); height: auto; margin: 0 auto 15px; }
     .title-records { display: flex; justify-content: center; gap: 30px; margin: 12px auto 23px; }
     .title-record strong { display: block; color: var(--gold); font-size: 22px; }
     .title-record span { display: block; color: var(--muted); font-size: 9px; letter-spacing: .1em; }
 
-    /* Table layout */
-    .game-layout {
-      display: grid;
-      grid-template-columns: clamp(225px, 18.5vw, 280px) minmax(0, 1fr);
-      min-height: 100vh;
-      background: var(--night);
-    }
-    .clearing-sidebar {
+    /* Run sidebar and card table */
+    .game-layout { display: grid; grid-template-columns: clamp(230px, 18.5vw, 280px) minmax(0, 1fr); min-height: 100vh; background: var(--night); }
+    .run-sidebar {
       position: relative;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      padding: 25px 20px 20px;
+      padding: 22px 18px 18px;
       border-right: 3px solid #0b1911;
       background:
         linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 8px 8px,
@@ -122,89 +99,71 @@
       box-shadow: 5px 0 16px #07120b77;
       z-index: 2;
     }
-    .sidebar-brand { margin: 0 0 30px; color: var(--cream); font-size: 19px; letter-spacing: .1em; }
+    .sidebar-brand { margin: 0 0 22px; color: var(--cream); font-size: 19px; letter-spacing: .1em; }
     .sidebar-brand span { color: var(--gold); }
-    .clearing-number { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-    .round-fraction { color: var(--gold); font-weight: bold; font-size: 15px; }
-    .boss-badge {
-      display: none;
-      width: max-content;
-      margin-bottom: 10px;
-      padding: 5px 8px;
-      color: #ffd5c1;
-      border: 1px solid #bd6e59;
-      background: #693b34;
-      font-size: 10px;
-      letter-spacing: .1em;
-    }
-    .boss-badge.visible { display: block; }
-    .clearing-name { min-height: 62px; margin: 0 0 22px; color: var(--cream); font-size: 23px; line-height: 1.05; }
-    .score-panel { padding: 13px 0 18px; border-top: 1px solid #78906a55; border-bottom: 1px solid #78906a55; }
-    .score-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
-    .score-current { display: block; margin-top: 3px; color: #fff3cf; font-size: 42px; line-height: 1; font-weight: bold; }
-    .score-target { display: flex; align-items: baseline; gap: 6px; margin-top: 7px; color: var(--gold); }
-    .score-target strong { font-size: 19px; }
-    .score-target span { color: var(--muted); font-size: 10px; }
-    .progress-track { height: 18px; margin-top: 13px; padding: 3px; border: 2px solid #81955d; background: #101f17; }
-    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #94b963, #f0c865); transition: width .45s ease-out; }
-    .opportunity-group { margin-top: 20px; }
-    .opportunity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .opportunity-head span:first-child { color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-    .opportunity-head strong { color: var(--cream); font-size: 21px; }
-    .pips { display: flex; gap: 6px; margin-top: 7px; }
-    .pip { width: 18px; height: 10px; border: 1px solid #8a9a69; background: #24372a; }
+    .ante-strip { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+    .ante-strip strong { color: var(--gold); font-size: 15px; }
+    .region-name { min-height: 42px; margin: 0 0 11px; color: var(--cream); font-size: 19px; line-height: 1.08; }
+    .blind-badge { display: inline-flex; align-items: center; width: max-content; min-height: 24px; margin-bottom: 9px; padding: 4px 7px; color: #fff3cf; border: 1px solid #82945d; background: #354d34; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
+    .blind-badge.boss { color: #ffe0d2; border-color: #d67a62; background: #703e35; }
+    .boss-rule { display: none; margin: 0 0 13px; padding: 7px 8px; color: #f2cdbd; border-left: 3px solid var(--red); background: #633d35; font-size: 9px; line-height: 1.35; }
+    .boss-rule.visible { display: block; }
+    .side-divider { height: 1px; margin: 12px 0; background: #8a9c6a55; }
+    .blind-score { padding: 11px 0 15px; border-top: 1px solid #78906a55; border-bottom: 1px solid #78906a55; }
+    .side-label { display: block; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .round-score { display: block; margin-top: 3px; color: #fff3cf; font-size: 37px; line-height: 1; font-weight: bold; }
+    .target-line { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; color: var(--gold); }
+    .target-line strong { font-size: 18px; }
+    .target-line span { color: var(--muted); font-size: 9px; }
+    .progress-track { height: 16px; margin-top: 12px; padding: 3px; border: 2px solid #81955d; background: #101f17; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #94b963, #f0c865); transition: width .4s ease-out; }
+    .opportunities { display: grid; gap: 14px; margin: 17px 0; }
+    .opportunity-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .opportunity-head span:first-child { color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .opportunity-head strong { color: var(--cream); font-size: 20px; }
+    .pips { display: flex; gap: 5px; margin-top: 5px; }
+    .pip { width: 17px; height: 9px; border: 1px solid #8a9a69; background: #24372a; }
     .pip.lit { border-color: #ffe294; background: var(--gold); box-shadow: 0 0 8px #eec45d88; }
-    .run-total { margin-top: auto; padding-top: 18px; border-top: 1px solid #78906a55; }
-    .run-total strong { display: block; margin-top: 3px; color: #c8d19e; font-size: 19px; }
+    .cash-box { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 13px; padding: 7px 9px; border: 1px solid #758a59; background: #1a3022; }
+    .cash-box strong { color: #f5cf68; font-size: 19px; }
+    .sidebar-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .run-total { margin-top: auto; padding-top: 14px; border-top: 1px solid #78906a55; }
+    .run-total strong { display: block; margin-top: 3px; color: #c8d19e; font-size: 17px; }
 
-    .game-main {
-      min-width: 0;
-      min-height: 100vh;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      padding: 18px 24px 23px;
-    }
-    .game-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 29px; }
-    .game-topline h1 { margin: 0; color: var(--cream); font-size: 16px; letter-spacing: .11em; }
-    .top-actions { display: flex; align-items: center; gap: 12px; }
-    .top-run-score { color: var(--muted); font-size: 10px; }
-    .top-run-score strong { color: var(--gold); font-size: 14px; }
+    .game-main { min-width: 0; min-height: 100vh; height: 100vh; display: flex; flex-direction: column; gap: 13px; padding: 16px 22px 20px; }
+    .game-topline { min-height: 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .game-topline h2 { margin: 0; color: var(--cream); font-size: 15px; letter-spacing: .1em; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .run-meter { color: var(--muted); font-size: 9px; }
+    .run-meter strong { color: var(--gold); font-size: 13px; }
     .relic-row { flex: 0 0 auto; }
-    .relic-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .relic-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .relic-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .relic-row-head h3 { margin: 0; color: #d9dfc2; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .relic-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
     .relic-slot {
       position: relative;
       min-width: 0;
-      height: 104px;
-      overflow: visible;
+      height: 91px;
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px;
+      gap: 8px;
+      padding: 8px;
       border: 2px dashed #607550;
       background: #1b3023;
     }
     .relic-slot.empty { opacity: .55; }
-    .slot-index { color: #a7b291; font-size: 10px; }
-    .relic-slot.owned {
-      border-style: solid;
-      border-color: #a89962;
-      background: linear-gradient(145deg, #3c4932, #25382a);
-      box-shadow: 3px 3px 0 #0c1710;
-      cursor: help;
-    }
-    .relic-art { flex: 0 0 auto; width: 47px; height: 47px; image-rendering: pixelated; }
-    .relic-slot-name { display: block; color: var(--gold); font-size: 10px; line-height: 1.15; font-weight: bold; }
-    .relic-short { display: block; margin-top: 5px; color: #ccd1b2; font-size: 9px; line-height: 1.15; }
+    .slot-index { color: #a7b291; font-size: 9px; }
+    .relic-slot.owned { border-style: solid; border-color: #a89962; background: linear-gradient(145deg, #3c4932, #25382a); box-shadow: 3px 3px 0 #0c1710; cursor: help; }
+    .relic-art { flex: 0 0 auto; width: 42px; height: 42px; image-rendering: pixelated; }
+    .relic-slot-name { display: block; color: var(--gold); font-size: 9px; line-height: 1.15; font-weight: bold; }
+    .relic-short { display: block; margin-top: 4px; color: #ccd1b2; font-size: 8px; line-height: 1.15; }
     .relic-tooltip {
       position: absolute;
       z-index: 20;
       left: 50%;
-      bottom: calc(100% + 8px);
-      width: 215px;
-      padding: 9px 11px;
+      bottom: calc(100% + 7px);
+      width: 210px;
+      padding: 9px 10px;
       transform: translate(-50%, 4px);
       opacity: 0;
       visibility: hidden;
@@ -217,8 +176,7 @@
       transition: opacity .12s, transform .12s, visibility .12s;
       pointer-events: none;
     }
-    .relic-slot.owned:hover .relic-tooltip,
-    .relic-slot.owned:focus .relic-tooltip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .relic-slot.owned:hover .relic-tooltip, .relic-slot.owned:focus .relic-tooltip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
     .tabletop {
       position: relative;
@@ -229,10 +187,9 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      padding: 20px 22px 18px;
+      padding: 18px 20px 16px;
       border: 3px solid #0d1d14;
-      background:
-        radial-gradient(ellipse at 50% 42%, #38583b 0, #2b4933 44%, #1b3526 100%);
+      background: radial-gradient(ellipse at 50% 42%, #38583b, #2b4933 44%, #1b3526 100%);
       box-shadow: inset 0 0 0 2px #55704a66, inset 0 0 90px #0a1a10aa, 4px 5px 0 #08130d;
     }
     .tabletop::before {
@@ -241,75 +198,39 @@
       inset: 0;
       content: "";
       opacity: .14;
-      background:
-        repeating-linear-gradient(0deg, transparent 0 5px, #08190e 5px 6px),
-        repeating-linear-gradient(90deg, transparent 0 13px, #b8c17a 13px 14px);
+      background: repeating-linear-gradient(0deg, transparent 0 5px, #08190e 5px 6px), repeating-linear-gradient(90deg, transparent 0 13px, #b8c17a 13px 14px);
       mask-image: radial-gradient(ellipse, black, transparent 85%);
     }
-    .tabletop::after {
-      position: absolute;
-      z-index: -1;
-      inset: 12px;
-      content: "";
-      border: 1px solid #a2ad7052;
-      pointer-events: none;
-    }
-    .table-info { position: relative; z-index: 3; display: flex; justify-content: center; align-items: flex-start; min-height: 144px; }
-    .score-stage { width: min(550px, 66%); padding: 5px 15px 12px; text-align: center; }
-    .score-equation { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 25px); }
-    .score-term { min-width: 76px; }
+    .tabletop::after { position: absolute; z-index: -1; inset: 11px; content: ""; border: 1px solid #a2ad7052; pointer-events: none; }
+    .table-info { position: relative; z-index: 3; display: flex; justify-content: center; align-items: flex-start; min-height: 148px; }
+    .score-stage { width: min(570px, 68%); padding: 5px 12px 10px; text-align: center; }
+    .score-equation { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 1.8vw, 22px); }
+    .score-term { min-width: 74px; }
     .term-label { display: block; color: #c0cba3; font-size: 9px; letter-spacing: .1em; }
     .term-value { display: block; margin-top: 2px; color: #fff0c8; font-size: clamp(23px, 3vw, 35px); font-weight: bold; line-height: 1.05; }
     .term-mult { color: #f2bf57; }
     .term-total { color: #ffdd79; font-size: clamp(29px, 3.8vw, 46px); text-shadow: 3px 3px 0 #172a1d; }
     .equation-mark { color: #d5d9bb; font-size: 21px; }
     .equation-mark.times { color: #efc766; }
-    .combo-name { min-height: 17px; margin-top: 9px; color: #f0cd76; font-size: 11px; letter-spacing: .12em; }
-    .preview-detail { min-height: 14px; color: #bdc9a4; font-size: 9px; }
-    .last-result {
-      width: fit-content;
-      max-width: min(580px, 90%);
-      min-height: 28px;
-      margin: 6px auto 0;
-      padding: 5px 9px;
-      color: #e6e5c7;
-      border: 1px solid #93a36b66;
-      background: #14271c8c;
-      font-size: 9px;
-      line-height: 1.35;
-    }
+    .combo-name { min-height: 16px; margin-top: 7px; color: #f0cd76; font-size: 11px; letter-spacing: .1em; }
+    .preview-detail { min-height: 13px; color: #bdc9a4; font-size: 9px; }
+    .last-result { width: fit-content; max-width: min(620px, 92%); min-height: 25px; margin: 5px auto 0; padding: 5px 9px; color: #e6e5c7; border: 1px solid #93a36b66; background: #14271c8c; font-size: 9px; line-height: 1.35; }
     .last-result.flash { animation: result-pop .48s steps(3, end); }
-    @keyframes result-pop { 0% { transform: scale(.93); opacity: .45; } 55% { transform: scale(1.06); color: #fff2aa; } 100% { transform: scale(1); opacity: 1; } }
-
-    .pile-rail { position: absolute; z-index: 4; top: 20px; right: 20px; display: flex; gap: 12px; }
-    .pile { width: 78px; color: var(--cream); text-align: center; }
-    .pile-stack { position: relative; width: 64px; height: 77px; margin: 0 auto 6px; }
-    .pile-card-back {
-      position: absolute;
-      inset: 2px 6px 6px 3px;
-      border: 2px solid #dfcf9d;
-      background:
-        repeating-linear-gradient(45deg, #587047 0 4px, #344d37 4px 8px);
-      box-shadow: 2px 2px 0 #14251b;
-    }
+    @keyframes result-pop { 0% { transform: scale(.93); opacity: .45; } 55% { transform: scale(1.05); color: #fff2aa; } 100% { transform: scale(1); opacity: 1; } }
+    .pile-rail { position: absolute; z-index: 4; top: 16px; right: 17px; display: flex; gap: 10px; }
+    .pile { width: 74px; color: var(--cream); text-align: center; }
+    .pile-stack { position: relative; width: 60px; height: 72px; margin: 0 auto 5px; }
+    .pile-card-back { position: absolute; inset: 2px 6px 6px 3px; border: 2px solid #dfcf9d; background: repeating-linear-gradient(45deg, #587047 0 4px, #344d37 4px 8px); box-shadow: 2px 2px 0 #14251b; }
     .pile-card-back:nth-child(2) { transform: translate(4px, -3px); }
     .pile-card-back:nth-child(3) { transform: translate(8px, -6px); }
     .pile.discard .pile-card-back { background: repeating-linear-gradient(45deg, #9d5a4f 0 4px, #603d3b 4px 8px); }
-    .pile-count { position: absolute; right: -3px; bottom: -3px; min-width: 25px; padding: 3px 4px; color: var(--ink); background: var(--gold); border: 1px solid #fff0bc; font-weight: bold; font-size: 12px; }
-    .pile-label { display: block; color: #d8d9ba; font-size: 9px; letter-spacing: .08em; }
-
+    .pile-count { position: absolute; right: -3px; bottom: -3px; min-width: 24px; padding: 3px 4px; color: var(--ink); background: var(--gold); border: 1px solid #fff0bc; font-weight: bold; font-size: 11px; }
+    .pile-label { display: block; color: #d8d9ba; font-size: 8px; letter-spacing: .06em; }
     .hand-zone { position: relative; z-index: 2; width: 100%; margin-top: auto; }
-    .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 auto 3px; max-width: 920px; }
-    .hand-head h2 { margin: 0; color: #f3e7c9; font-size: 12px; letter-spacing: .12em; }
-    .hand-head span { color: #c6caa7; font-size: 10px; }
-    .card-hand {
-      min-height: 249px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      overflow: visible;
-      padding: 27px 15px 15px;
-    }
+    .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; max-width: 940px; margin: 0 auto 3px; }
+    .hand-head h3 { margin: 0; color: #f3e7c9; font-size: 11px; letter-spacing: .12em; }
+    .hand-head span { color: #c6caa7; font-size: 9px; }
+    .card-hand { min-height: 245px; display: flex; align-items: flex-end; justify-content: center; overflow: visible; padding: 27px 15px 14px; }
     .playing-card {
       --family: var(--green);
       position: relative;
@@ -323,9 +244,7 @@
       border: 3px solid #fff4d4;
       border-radius: 5px;
       color: var(--ink);
-      background:
-        linear-gradient(135deg, #ffffff65, transparent 45%),
-        var(--paper);
+      background: linear-gradient(135deg, #ffffff65, transparent 45%), var(--paper);
       box-shadow: 3px 4px 0 #09150eaa, inset 0 0 0 2px #c9bd98;
       cursor: pointer;
       transform: translateY(0);
@@ -333,7 +252,9 @@
     }
     .playing-card + .playing-card { margin-left: clamp(-34px, -2.35vw, -20px); }
     .playing-card:hover { z-index: 11; transform: translateY(-13px); box-shadow: 4px 12px 0 #09150eaa; }
-    .playing-card.selected { z-index: 12; transform: translateY(-25px); border-color: #fff079; box-shadow: 0 0 0 3px #efc766, 4px 12px 0 #09150eaa; }
+    .playing-card.selected { z-index: 12; transform: translateY(-24px); border-color: #fff079; box-shadow: 0 0 0 3px #efc766, 4px 12px 0 #09150eaa; }
+    .playing-card.scores-hand { border-bottom-color: #70a55b; }
+    .playing-card.kicker-card { filter: saturate(.72); }
     .playing-card.scoring { z-index: 13; animation: card-score .46s steps(3, end); }
     @keyframes card-score { 20% { transform: translateY(-32px); filter: brightness(1.2); } 65% { outline: 4px solid #ffe278; } 100% { transform: translateY(-10px); opacity: .45; } }
     .family-bloom { --family: var(--pink); }
@@ -342,143 +263,119 @@
     .family-fungus { --family: var(--red); }
     .card-topline { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
     .card-rank { color: #253528; font-size: 21px; line-height: 1; font-weight: 900; }
-    .card-family-mini { padding: 3px 4px; color: #fff9e8; background: var(--family); font-size: 8px; font-weight: bold; letter-spacing: .05em; }
+    .card-family-mini { padding: 3px 4px; color: #fff9e8; background: var(--family); font-size: 8px; font-weight: bold; letter-spacing: .04em; }
     .plant-art { display: block; width: min(82px, 84%); height: auto; aspect-ratio: 1 / .95; margin: auto; border: 1px solid #7c8060; image-rendering: pixelated; }
-    .card-plant-name { min-height: 14px; width: 100%; color: #65704f; text-align: center; font-size: 8px; letter-spacing: .07em; text-transform: uppercase; }
+    .card-plant-name { min-height: 14px; width: 100%; color: #65704f; text-align: center; font-size: 8px; letter-spacing: .06em; text-transform: uppercase; }
     .card-family-name { width: 100%; padding-top: 4px; border-top: 2px solid var(--family); color: #27372a; text-align: center; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
-    .card-relic-mark { position: absolute; right: 5px; top: 37px; color: #977328; font-size: 8px; font-weight: bold; }
+    .card-relic-mark { position: absolute; top: 37px; right: 5px; color: #977328; font-size: 8px; font-weight: bold; }
     .card-rank-bottom { position: absolute; right: 7px; bottom: 23px; transform: rotate(180deg); color: #29372a; font-size: 14px; font-weight: bold; }
-    .actions {
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 9px;
-      padding: 0 5px;
-    }
-    #play-button { min-width: 150px; font-size: 14px; }
-    #discard-button { min-width: 110px; }
-    .selected-count { min-width: 68px; color: #d3d5b5; font-size: 11px; text-align: center; }
+    .actions { min-height: 47px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0 5px; }
+    #play-button { min-width: 145px; }
+    #discard-button { min-width: 106px; }
+    .selected-count { min-width: 62px; color: #d3d5b5; font-size: 10px; text-align: center; }
     .selected-count strong { color: var(--gold); font-size: 15px; }
 
-    /* Reward and ending screens */
-    .reward-wrap, .end-wrap {
-      width: min(790px, 100%);
-      padding: 27px;
-      border: 3px solid #647c4d;
-      background: linear-gradient(150deg, #294a34, #172b20 82%);
-      box-shadow: 7px 7px 0 #09140d;
-      text-align: center;
-    }
-    .reward-wrap h1, .end-wrap h1 { margin: 5px 0 9px; color: var(--gold); font-size: clamp(30px, 6vw, 48px); line-height: 1; }
-    .reward-summary { margin: 0 auto 18px; color: #d0d5b8; font-size: 12px; }
-    .relic-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 20px 0; }
-    .relic-choice {
-      min-height: 185px;
-      display: grid;
-      grid-template-columns: 80px 1fr;
-      align-items: center;
-      gap: 13px;
-      padding: 16px;
-      border: 2px solid #b49b5c;
-      color: var(--cream);
-      background:
-        linear-gradient(135deg, #ffffff12, transparent 45%),
-        #203b2a;
-      box-shadow: 4px 5px 0 #0a160e;
-      text-align: left;
-      cursor: pointer;
-      transition: transform .14s, border-color .14s, filter .14s;
-    }
-    .relic-choice:hover { transform: translateY(-4px); border-color: #fff08a; filter: brightness(1.1); }
-    .relic-choice canvas { width: 76px; height: 76px; image-rendering: pixelated; }
-    .relic-choice strong { display: block; margin-bottom: 8px; color: var(--gold); font-size: 14px; }
-    .relic-choice span { display: block; color: #d0d6b7; font-size: 11px; line-height: 1.4; }
-    .end-wrap { width: min(650px, 100%); padding: 35px 25px; }
-    .end-score { margin: 16px 0; color: var(--cream); font-size: 17px; }
+    /* Market */
+    .market-wrap { width: min(1040px, 100%); padding: 23px; border: 3px solid #647c4d; background: linear-gradient(150deg, #294a34, #172b20 82%); box-shadow: 7px 7px 0 #09140d; }
+    .market-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 12px; }
+    .market-header h1 { margin: 4px 0 5px; color: var(--gold); font-size: clamp(28px, 5vw, 42px); line-height: 1; }
+    .market-header p { margin: 0; color: #d0d5b8; font-size: 11px; }
+    .market-bank { flex: 0 0 auto; padding: 9px 12px; color: var(--muted); border: 1px solid #84915e; background: #172c20; font-size: 10px; }
+    .market-bank strong { display: block; color: var(--gold); font-size: 22px; }
+    .cashout-line { margin: 10px 0 15px; padding: 8px 10px; color: #dce1c4; border-left: 3px solid var(--gold); background: #172d21; font-size: 10px; }
+    .market-section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 15px 0 8px; color: var(--cream); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+    .market-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .market-offer { min-width: 0; min-height: 196px; display: flex; flex-direction: column; padding: 12px; border: 2px solid #81905b; background: linear-gradient(145deg, #f3e8c8 0 2px, #213a29 2px 100%); box-shadow: 4px 4px 0 #0b1710; }
+    .offer-art { display: block; width: 52px; height: 52px; margin: 0 auto 5px; image-rendering: pixelated; }
+    .market-offer h3 { margin: 3px 0 5px; color: var(--gold); font-size: 11px; text-align: center; }
+    .market-offer p { flex: 1; margin: 0 0 9px; color: #d4d8bd; font-size: 9px; line-height: 1.35; text-align: center; }
+    .offer-level { color: #f0d47a; font-size: 9px; text-align: center; }
+    .market-offer .pixel-button { width: 100%; min-height: 36px; margin-top: 8px; padding: 6px 8px; font-size: 10px; }
+    .market-offer.purchased { opacity: .57; border-color: #677257; }
+    .owned-relics { display: flex; flex-wrap: wrap; gap: 7px; }
+    .owned-relic { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border: 1px solid #788653; background: #1b3325; }
+    .owned-relic span { color: #e4d59e; font-size: 9px; }
+    .owned-relic button { min-height: 30px; padding: 4px 6px; color: #fff1dd; border: 1px solid #bf7864; background: #75463e; font: bold 9px var(--mono); cursor: pointer; }
+    .market-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .market-note { min-height: 16px; color: #e6d994; font-size: 10px; }
+
+    /* End and Run Info */
+    .end-wrap { width: min(650px, 100%); padding: 34px 25px; border: 3px solid #647c4d; background: linear-gradient(150deg, #294a34, #172b20 82%); box-shadow: 7px 7px 0 #09140d; text-align: center; }
+    .end-wrap h1 { margin: 5px 0 9px; color: var(--gold); font-size: clamp(30px, 6vw, 48px); line-height: 1; }
+    .end-summary { margin: 0 auto 15px; color: #d0d5b8; font-size: 12px; }
+    .end-score { margin: 16px 0; color: var(--cream); font-size: 16px; }
     .end-score strong { color: var(--gold); font-size: 28px; }
     .end-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 15px 0 22px; }
-    .end-relic-chip { padding: 7px 9px; border: 1px solid #8e8952; background: #1b3325; color: #e3cb76; font-size: 10px; }
-
-    dialog {
-      width: min(640px, calc(100% - 24px));
-      max-height: min(80vh, 700px);
-      padding: 22px;
-      color: var(--cream);
-      border: 3px solid #85945e;
-      background: #182d21;
-      box-shadow: 8px 8px 0 #09140d;
-    }
+    .end-relic-chip { padding: 7px 9px; border: 1px solid #8e8952; background: #1b3325; color: #e3cb76; font-size: 9px; }
+    dialog { width: min(820px, calc(100% - 24px)); max-height: min(86vh, 760px); overflow: auto; padding: 20px; color: var(--cream); border: 3px solid #85945e; background: #182d21; box-shadow: 8px 8px 0 #09140d; }
     dialog::backdrop { background: #07120dbd; }
-    .guide-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .guide-head h2 { margin: 0; color: var(--gold); font-size: 20px; }
-    .guide-grid { display: grid; gap: 4px; }
-    .guide-row { display: grid; grid-template-columns: 1.3fr 1.6fr auto auto; gap: 10px; align-items: center; padding: 7px 5px; border-bottom: 1px solid #60734d55; color: #d7ddc0; font-size: 10px; }
-    .guide-row strong { color: var(--cream); font-size: 10px; }
-    .guide-row b { color: var(--gold); white-space: nowrap; }
+    .info-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .info-head h2 { margin: 0; color: var(--gold); font-size: 20px; }
+    .info-snapshot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 15px; }
+    .snapshot-cell { padding: 8px; border: 1px solid #5f7650; background: #203929; }
+    .snapshot-cell span { display: block; color: var(--muted); font-size: 8px; text-transform: uppercase; }
+    .snapshot-cell strong { display: block; margin-top: 3px; color: var(--gold); font-size: 13px; }
+    .info-explainer { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 16px; margin: 12px 0 15px; }
+    .info-explainer p { margin: 0; color: #d4dac0; font-size: 10px; line-height: 1.45; }
+    .info-explainer strong { color: var(--cream); }
+    .hand-reference { width: 100%; border-collapse: collapse; font-size: 9px; }
+    .hand-reference th, .hand-reference td { padding: 6px 7px; border-bottom: 1px solid #586d4b77; text-align: left; }
+    .hand-reference th { color: var(--gold); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+    .hand-reference td:last-child, .hand-reference td:nth-last-child(2) { color: #e9d88d; white-space: nowrap; }
 
     @media (max-width: 900px) {
       .game-layout { grid-template-columns: 1fr; }
-      .clearing-sidebar {
-        min-height: 0;
-        display: grid;
-        grid-template-columns: minmax(130px, .75fr) minmax(190px, 1.25fr) minmax(175px, 1fr);
-        align-items: center;
-        gap: 14px;
-        padding: 12px 18px;
-        border-right: 0;
-        border-bottom: 3px solid #0b1911;
-      }
+      .run-sidebar { min-height: 0; display: grid; grid-template-columns: minmax(120px, .75fr) minmax(190px, 1.25fr) minmax(180px, 1fr); align-items: center; gap: 11px; padding: 10px 16px; border-right: 0; border-bottom: 3px solid #0b1911; }
       .sidebar-brand { margin: 0; font-size: 16px; }
       .sidebar-round { min-width: 0; }
-      .clearing-number { margin: 0 0 4px; }
-      .boss-badge { margin: 0 0 4px; padding: 3px 5px; }
-      .clearing-name { min-height: 0; margin: 0; font-size: 16px; }
-      .score-panel { padding: 0; border: 0; }
-      .score-current { display: inline-block; font-size: 28px; }
-      .score-target { display: inline-flex; margin: 0 0 0 7px; }
-      .score-target strong { font-size: 16px; }
-      .progress-track { height: 13px; margin-top: 5px; }
-      .opportunities { display: flex; justify-content: space-around; gap: 12px; }
-      .opportunity-group { margin: 0; }
+      .ante-strip { margin: 0 0 4px; }
+      .region-name { min-height: 0; margin: 0; font-size: 15px; }
+      .blind-badge { min-height: 19px; margin: 0 0 4px; padding: 2px 5px; font-size: 8px; }
+      .boss-rule { display: none !important; }
+      .blind-score { padding: 0; border: 0; }
+      .round-score { display: inline-block; font-size: 28px; }
+      .target-line { display: inline-flex; margin: 0 0 0 6px; }
+      .target-line strong { font-size: 16px; }
+      .progress-track { height: 12px; margin-top: 5px; }
+      .opportunities { display: flex; justify-content: space-around; gap: 10px; margin: 0; }
       .opportunity-head strong { font-size: 16px; }
       .pip { width: 13px; height: 8px; }
+      .cash-box { grid-column: 1; margin: 0; padding: 5px 7px; }
+      .sidebar-actions { grid-column: 2 / 4; grid-template-columns: 1fr 1fr; }
+      .sidebar-actions .pixel-button { min-height: 36px; }
       .run-total { display: none; }
-      .game-main { height: auto; min-height: calc(100vh - 106px); }
+      .game-main { height: auto; min-height: calc(100vh - 120px); }
       .tabletop { min-height: 590px; }
-      .card-hand { min-height: 229px; }
     }
     @media (max-width: 620px) {
-      .clearing-sidebar {
-        grid-template-columns: 1fr 1.35fr;
-        gap: 8px 12px;
-        padding: 10px 12px;
-      }
+      .run-sidebar { grid-template-columns: 1fr 1.25fr; gap: 6px 10px; padding: 9px 11px; }
       .sidebar-brand { grid-column: 1 / 2; }
       .sidebar-round { grid-column: 2 / 3; grid-row: 1 / 3; text-align: right; }
-      .clearing-number { justify-content: flex-end; gap: 8px; }
-      .boss-badge { margin-left: auto; }
-      .clearing-name { text-align: right; font-size: 14px; }
-      .score-panel { grid-column: 1 / -1; }
+      .ante-strip { justify-content: flex-end; gap: 7px; }
+      .region-name { font-size: 13px; }
+      .blind-badge { margin-left: auto; }
+      .blind-score { grid-column: 1 / -1; }
       .opportunities { grid-column: 1 / -1; justify-content: space-between; }
-      .game-main { gap: 9px; min-height: calc(100vh - 185px); padding: 11px 8px 14px; }
-      .game-topline h1 { font-size: 13px; }
-      .top-run-score { display: none; }
+      .cash-box { grid-column: 1 / 2; }
+      .sidebar-actions { grid-column: 2 / 3; }
+      .sidebar-actions .pixel-button { padding: 5px 7px; font-size: 9px; }
+      .game-main { gap: 8px; min-height: calc(100vh - 230px); padding: 10px 7px 13px; }
+      .game-topline h2 { font-size: 12px; }
+      .run-meter { display: none; }
       .pixel-button.subtle { min-height: 34px; padding: 5px 7px; }
       .relic-row-head { margin-bottom: 5px; }
       .relic-slots { gap: 4px; }
-      .relic-slot { height: 78px; justify-content: center; padding: 5px 2px; }
-      .relic-slot.empty { font-size: 9px; }
-      .slot-index { font-size: 9px; }
-      .relic-slot.owned { flex-direction: column; gap: 1px; }
-      .relic-art { width: 35px; height: 35px; }
-      .relic-slot-name { font-size: 7px; text-align: center; }
+      .relic-slot { height: 74px; justify-content: center; gap: 1px; padding: 4px 2px; }
+      .relic-slot.empty { font-size: 8px; }
+      .slot-index { font-size: 8px; }
+      .relic-slot.owned { flex-direction: column; }
+      .relic-art { width: 33px; height: 33px; }
+      .relic-slot-name { font-size: 6px; text-align: center; }
       .relic-short { display: none; }
-      .relic-tooltip { left: auto; right: 0; transform: translate(0, 4px); }
-      .relic-slot.owned:hover .relic-tooltip, .relic-slot.owned:focus .relic-tooltip { transform: translate(0, 0); }
-      .tabletop { min-height: 490px; padding: 13px 6px 12px; }
-      .table-info { min-height: 130px; }
+      .relic-tooltip { left: auto; right: 0; transform: translate(0,4px); }
+      .relic-slot.owned:hover .relic-tooltip, .relic-slot.owned:focus .relic-tooltip { transform: translate(0,0); }
+      .tabletop { min-height: 430px; padding: 12px 5px 11px; }
+      .table-info { min-height: 126px; }
       .score-stage { width: 75%; padding: 4px 0; }
       .score-term { min-width: 48px; }
       .term-label { font-size: 7px; letter-spacing: .03em; }
@@ -486,27 +383,19 @@
       .term-total { font-size: 28px; }
       .equation-mark { font-size: 16px; }
       .score-equation { gap: 5px; }
-      .combo-name { margin-top: 6px; font-size: 9px; }
+      .combo-name { margin-top: 5px; font-size: 9px; }
       .preview-detail { font-size: 7px; }
-      .last-result { max-width: 94%; font-size: 8px; }
-      .pile-rail { top: 8px; right: 6px; gap: 4px; }
-      .pile { width: 46px; }
-      .pile-stack { width: 36px; height: 46px; margin-bottom: 2px; }
+      .last-result { max-width: 95%; font-size: 8px; }
+      .pile-rail { top: 7px; right: 4px; gap: 3px; }
+      .pile { width: 43px; }
+      .pile-stack { width: 34px; height: 43px; margin-bottom: 2px; }
       .pile-card-back { inset: 2px 4px 4px 2px; }
-      .pile-count { min-width: 18px; padding: 2px; font-size: 9px; }
-      .pile-label { font-size: 7px; letter-spacing: 0; }
-      .hand-head { padding: 0 5px; }
-      .hand-head h2 { font-size: 10px; }
-      .hand-head span { font-size: 8px; }
-      .card-hand {
-        min-height: 170px;
-        justify-content: flex-start;
-        overflow-x: auto;
-        overflow-y: visible;
-        padding: 26px 8px 10px;
-        scrollbar-color: #82945d #1c3325;
-        scrollbar-width: thin;
-      }
+      .pile-count { min-width: 18px; padding: 2px; font-size: 8px; }
+      .pile-label { font-size: 6px; letter-spacing: 0; }
+      .hand-head { padding: 0 4px; }
+      .hand-head h3 { font-size: 9px; }
+      .hand-head span { font-size: 7px; }
+      .card-hand { min-height: 168px; justify-content: flex-start; overflow-x: auto; overflow-y: visible; padding: 25px 8px 10px; scrollbar-color: #82945d #1c3325; scrollbar-width: thin; }
       .playing-card { flex-basis: clamp(58px, 18vw, 92px); padding: 5px 4px 4px; border-width: 2px; }
       .playing-card + .playing-card { margin-left: clamp(-27px, -6.8vw, -19px); }
       .playing-card:hover { transform: translateY(-9px); }
@@ -517,28 +406,58 @@
       .card-plant-name { min-height: 9px; font-size: 6px; }
       .card-family-name { padding-top: 2px; font-size: 7px; }
       .card-rank-bottom { right: 4px; bottom: 17px; font-size: 10px; }
-      .card-relic-mark { right: 3px; top: 26px; font-size: 6px; }
-      .actions { gap: 6px; }
-      .actions .pixel-button { min-height: 40px; padding: 7px 8px; font-size: 10px; }
-      #play-button { min-width: 125px; }
-      #discard-button { min-width: 90px; }
-      .selected-count { min-width: 52px; font-size: 9px; }
+      .card-relic-mark { top: 26px; right: 3px; font-size: 6px; }
+      .actions { gap: 5px; }
+      .actions .pixel-button { min-height: 36px; padding: 4px 3px; font-size: 8px; }
+      #play-button { min-width: 100px; }
+      #discard-button { min-width: 70px; }
+      .selected-count { min-width: 40px; font-size: 8px; }
       .selected-count strong { font-size: 12px; }
-      .relic-choices { grid-template-columns: 1fr; }
-      .reward-wrap { padding: 20px 12px; }
-      .relic-choice { min-height: 135px; grid-template-columns: 65px 1fr; padding: 10px; }
-      .relic-choice canvas { width: 58px; height: 58px; }
-      .guide-row { grid-template-columns: 1fr auto auto; gap: 5px; }
-      .guide-row span:nth-child(2) { display: none; }
+      .market-wrap { padding: 18px 11px; }
+      .market-offers { grid-template-columns: 1fr; }
+      .market-offer { min-height: 140px; display: grid; grid-template-columns: 55px 1fr 100px; align-items: center; gap: 5px; padding: 8px; }
+      .offer-art { width: 48px; height: 48px; grid-row: 1 / 4; margin: 0; }
+      .market-offer h3 { margin: 0; text-align: left; }
+      .market-offer p { margin: 0; text-align: left; }
+      .offer-level { text-align: left; }
+      .market-offer .pixel-button { grid-column: 3; grid-row: 1 / 4; margin: 0; }
+      .market-header { gap: 7px; }
+      .market-header h1 { font-size: 28px; }
+      .market-header p { font-size: 9px; }
+      .market-bank { padding: 6px; }
+      .market-bank strong { font-size: 18px; }
+      .info-snapshot { grid-template-columns: 1fr 1fr; }
+      .info-explainer { grid-template-columns: 1fr; }
+      .hand-reference { font-size: 8px; }
+      .hand-reference th, .hand-reference td { padding: 5px 3px; }
+    }
+    @media (min-width: 901px) and (max-height: 780px) {
+      .run-sidebar { padding: 13px 15px 11px; }
+      .sidebar-brand { margin-bottom: 12px; }
+      .region-name { min-height: 35px; margin-bottom: 7px; font-size: 17px; }
+      .blind-score { padding: 8px 0 11px; }
+      .round-score { font-size: 31px; }
+      .opportunities { gap: 10px; margin: 12px 0; }
+      .cash-box { margin-bottom: 9px; }
+      .sidebar-actions .pixel-button { min-height: 36px; }
+      .run-total { display: none; }
+      .game-main { gap: 8px; padding: 10px 18px 12px; }
+      .relic-row-head { margin-bottom: 5px; }
+      .relic-slot { height: 72px; }
+      .tabletop { padding: 10px 16px 9px; }
+      .table-info { min-height: 100px; }
+      .card-hand { min-height: 190px; padding: 21px 10px 10px; }
+      .playing-card { flex-basis: clamp(88px, 8.5vw, 116px); }
+      .actions { min-height: 42px; }
     }
   </style>
 </head>
 <body>
   <main id="title-screen" class="screen centered active">
     <section class="title-scene">
-      <p class="kicker">A pocket-sized forest card roguelike</p>
+      <p class="kicker">A pocket-sized forest deckbuilder</p>
       <h1 class="title-logo">WILD<br>GROVE</h1>
-      <p class="title-line">36 wild plants. Six clearings. One living hand.</p>
+      <p class="title-line">Build a hand. Grow a strategy. Survive six Antes.</p>
       <svg class="forest-scene" viewBox="0 0 600 190" role="img" aria-label="Pixel-art forest with pines, flowers, and mushrooms" shape-rendering="crispEdges">
         <rect width="600" height="190" fill="#172f22"/>
         <rect y="145" width="600" height="45" fill="#263e29"/>
@@ -552,7 +471,7 @@
         <g fill="#72523a">
           <path d="M70 111h12v35H70zM139 117h11v29h-11zM460 111h13v35h-13zM534 117h11v29h-11z"/>
         </g>
-        <g transform="translate(225 45)" shape-rendering="crispEdges">
+        <g transform="translate(225 45)">
           <path d="M72 85h12v40H72z" fill="#74563a"/>
           <path d="M29 79h98L113 50h-70z" fill="#4a754c"/>
           <path d="M42 54h72L101 26H55z" fill="#5f8b50"/>
@@ -574,7 +493,7 @@
       </svg>
       <div class="title-records">
         <div class="title-record"><span>BEST RUN</span><strong id="best-score">0 GP</strong></div>
-        <div class="title-record"><span>FURTHEST CLEARING</span><strong id="best-clearing">0 / 6</strong></div>
+        <div class="title-record"><span>FURTHEST ANTE</span><strong id="best-ante">0 / 6</strong></div>
       </div>
       <button id="start-button" class="pixel-button" type="button">START RUN</button>
     </section>
@@ -582,52 +501,51 @@
 
   <main id="game-screen" class="screen">
     <div class="game-layout">
-      <aside class="clearing-sidebar" aria-label="Clearing progress">
+      <aside class="run-sidebar" aria-label="Run and round information">
         <h1 class="sidebar-brand"><span>WILD</span>GROVE</h1>
         <div class="sidebar-round">
-          <div class="clearing-number"><span>Clearing</span><strong id="clearing-count" class="round-fraction">01 / 06</strong></div>
-          <span id="boss-badge" class="boss-badge">BOSS CLEARING</span>
-          <h2 id="clearing-name" class="clearing-name">Sunlit Meadow</h2>
+          <div class="ante-strip"><span>ANTE</span><strong id="ante-count">1 / 6</strong><span id="round-count">ROUND 1 / 18</span></div>
+          <h2 id="region-name" class="region-name">Sunlit Meadow</h2>
+          <span id="blind-badge" class="blind-badge">Small Clearing</span>
+          <p id="boss-rule" class="boss-rule"></p>
         </div>
-        <div class="score-panel">
-          <span class="score-label">Growth points</span>
-          <strong id="clearing-score" class="score-current">0</strong>
-          <div class="score-target"><strong id="target-score">140</strong><span>needed to clear</span></div>
-          <div class="progress-track" role="progressbar" aria-label="Clearing score progress" aria-valuemin="0" aria-valuemax="140" aria-valuenow="0">
+        <div class="blind-score">
+          <span class="side-label">Round score</span>
+          <strong id="clearing-score" class="round-score">0</strong>
+          <div class="target-line"><strong id="target-score">130</strong><span>to beat this clearing</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Round score progress" aria-valuemin="0" aria-valuemax="130" aria-valuenow="0">
             <div id="progress-fill" class="progress-fill"></div>
           </div>
         </div>
         <div class="opportunities">
           <div class="opportunity-group">
-            <div class="opportunity-head"><span>Hands left</span><strong id="hands-left">4</strong></div>
+            <div class="opportunity-head"><span>Hands</span><strong id="hands-left">4</strong></div>
             <div id="hands-pips" class="pips" aria-hidden="true"></div>
           </div>
           <div class="opportunity-group">
-            <div class="opportunity-head"><span>Discards left</span><strong id="discards-left">3</strong></div>
+            <div class="opportunity-head"><span>Discards</span><strong id="discards-left">3</strong></div>
             <div id="discards-pips" class="pips" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="run-total"><span class="score-label">Run growth</span><strong id="run-score">0 GP</strong></div>
+        <div class="cash-box"><span class="side-label">Grove cash</span><strong id="cash">$4</strong></div>
+        <div class="sidebar-actions">
+          <button id="run-info-button" class="pixel-button subtle" type="button">RUN INFO</button>
+          <button id="audio-toggle" class="pixel-button subtle" type="button" aria-pressed="true">SOUND ON</button>
+        </div>
+        <div class="run-total"><span class="side-label">Run growth</span><strong id="run-score">0 GP</strong></div>
       </aside>
 
       <section class="game-main" aria-label="Card table">
         <header class="game-topline">
-          <h1>THE LIVING TABLE</h1>
+          <h2 id="table-round-title">SMALL CLEARING</h2>
           <div class="top-actions">
-            <span class="top-run-score">RUN <strong id="top-run-score">0</strong> GP</span>
-            <button id="audio-toggle" class="pixel-button subtle" type="button" aria-pressed="true">SOUND ON</button>
-            <button id="guide-button" class="pixel-button subtle" type="button">HAND GUIDE</button>
+            <span class="run-meter">RUN <strong id="top-run-score">0</strong> GP · <span id="top-money">$4</span></span>
           </div>
         </header>
-
         <section class="relic-row" aria-label="Nature relics">
-          <div class="relic-row-head">
-            <h2 class="screen-heading">Your relics</h2>
-            <span id="relic-count" class="mono-muted">0 / 5</span>
-          </div>
+          <div class="relic-row-head"><h3>Your relics</h3><span id="relic-count" class="muted">0 / 5</span></div>
           <div id="relic-slots" class="relic-slots"></div>
         </section>
-
         <section class="tabletop" aria-label="Forest card table">
           <div class="table-info">
             <div class="score-stage">
@@ -639,11 +557,10 @@
                 <div class="score-term"><span class="term-label">TOTAL</span><strong id="preview-total" class="term-value term-total">0</strong></div>
               </div>
               <div id="combo-preview" class="combo-name">SELECT PLANTS</div>
-              <div id="preview-detail" class="preview-detail">Choose cards to shape a hand.</div>
-              <div id="last-result" class="last-result" aria-live="polite">The grove is waiting for its next pattern.</div>
+              <div id="preview-detail" class="preview-detail">Choose cards to see their scoring hand.</div>
+              <div id="last-result" class="last-result" aria-live="polite">Only cards that make your hand score rank chips.</div>
             </div>
           </div>
-
           <div class="pile-rail" aria-label="Card piles">
             <div class="pile draw">
               <div class="pile-stack" aria-hidden="true"><span class="pile-card-back"></span><span class="pile-card-back"></span><span class="pile-card-back"></span><strong id="draw-count" class="pile-count">28</strong></div>
@@ -654,16 +571,15 @@
               <span class="pile-label">DISCARD</span>
             </div>
           </div>
-
           <div class="hand-zone">
-            <div class="hand-head"><h2>YOUR HAND</h2><span id="hand-count">8 PLANTS</span></div>
+            <div class="hand-head"><h3>YOUR HAND</h3><span id="hand-count">8 PLANTS · 28 IN DRAW PILE</span></div>
             <div id="card-hand" class="card-hand" aria-label="Cards in hand"></div>
             <div class="actions">
-              <button id="play-button" class="pixel-button" type="button" disabled>PLAY HAND</button>
-              <button id="discard-button" class="pixel-button secondary" type="button" disabled>DISCARD</button>
+              <button id="play-button" class="pixel-button blue" type="button" disabled>PLAY HAND</button>
+              <button id="discard-button" class="pixel-button red" type="button" disabled>DISCARD</button>
               <span id="selected-count" class="selected-count"><strong>0</strong> / 5</span>
-              <button id="sort-rank-button" class="pixel-button subtle" type="button">SORT BY RANK</button>
-              <button id="sort-family-button" class="pixel-button subtle" type="button">SORT BY FAMILY</button>
+              <button id="sort-rank-button" class="pixel-button subtle" type="button">SORT RANK</button>
+              <button id="sort-suit-button" class="pixel-button subtle" type="button">SORT FAMILY</button>
             </div>
           </div>
         </section>
@@ -671,13 +587,21 @@
     </div>
   </main>
 
-  <main id="reward-screen" class="screen centered">
-    <section class="reward-wrap">
-      <p id="reward-kicker" class="kicker">Clearing restored</p>
-      <h1 id="reward-title">A new relic takes root</h1>
-      <p id="reward-summary" class="reward-summary"></p>
-      <p class="mono-muted">Choose one relic for the rest of this run.</p>
-      <div id="relic-choices" class="relic-choices"></div>
+  <main id="shop-screen" class="screen centered">
+    <section class="market-wrap">
+      <header class="market-header">
+        <div><p id="market-kicker" class="kicker">ROUND CLEARED</p><h1>GROVE MARKET</h1><p id="market-summary"></p></div>
+        <div class="market-bank"><span>YOUR CASH</span><strong id="market-money">$4</strong></div>
+      </header>
+      <div id="cashout-line" class="cashout-line"></div>
+      <h2 class="market-section-title"><span>Find a new advantage</span><span>Buy what you can afford</span></h2>
+      <div id="market-offers" class="market-offers"></div>
+      <h2 class="market-section-title"><span>Carry relics · 5 slots</span><span>Sell at half cost</span></h2>
+      <div id="owned-relics" class="owned-relics"></div>
+      <div class="market-footer">
+        <p id="market-note" class="market-note" aria-live="polite">Relics change how cards score. Seed studies strengthen one hand type.</p>
+        <button id="continue-button" class="pixel-button" type="button">CONTINUE</button>
+      </div>
     </section>
   </main>
 
@@ -685,31 +609,33 @@
     <section class="end-wrap">
       <p id="end-kicker" class="kicker"></p>
       <h1 id="end-title">The grove remembers</h1>
-      <p id="end-summary" class="reward-summary"></p>
+      <p id="end-summary" class="end-summary"></p>
       <p class="end-score">Run growth<br><strong id="end-run-score">0 GP</strong></p>
-      <p id="end-best-clearing" class="mono-muted"></p>
+      <p id="end-progress" class="muted"></p>
+      <p id="end-cash" class="muted"></p>
       <div id="end-relics" class="end-relics"></div>
       <button id="restart-button" class="pixel-button" type="button">RESTART RUN</button>
     </section>
   </main>
 
-  <dialog id="guide-dialog" aria-labelledby="guide-title">
-    <div class="guide-head">
-      <h2 id="guide-title">Hand guide</h2>
-      <button id="close-guide-button" class="pixel-button subtle" type="button">CLOSE</button>
+  <dialog id="run-info-dialog" aria-labelledby="run-info-title">
+    <div class="info-head"><h2 id="run-info-title">Run Info</h2><button id="close-info-button" class="pixel-button subtle" type="button">CLOSE</button></div>
+    <p id="info-boss-rule" class="muted"></p>
+    <div id="info-snapshot" class="info-snapshot"></div>
+    <div class="info-explainer">
+      <p><strong>Ante</strong> is a region of three rounds: Small, Big, then Boss. Beat the Boss to move to the next region.</p>
+      <p><strong>Play Hand</strong> spends one hand. Every selected card leaves your hand, but only the cards that form the best hand add rank chips.</p>
+      <p><strong>Discard</strong> replaces 1–5 selected cards without scoring and spends one discard. The discard pile is shuffled back when the draw pile runs dry.</p>
+      <p><strong>Cash</strong> pays for relics and Seed Studies in the Grove Market. Clearing rewards include unused hands and interest: $1 per $5 held, up to $4.</p>
+      <p><strong>Sort Rank / Sort Family</strong> only rearrange your hand. They do not spend a hand or discard.</p>
+      <p><strong>Boss rounds</strong> give 3 hands and 2 discards. One family is silenced: it can form a hand but its cards add no rank or family-relic chips.</p>
     </div>
-    <div class="guide-grid">
-      <div class="guide-row"><strong>WILD GROVE</strong><span>5 consecutive, same family</span><b>100</b><b>×8</b></div>
-      <div class="guide-row"><strong>ANCIENT CANOPY</strong><span>4+ of one rank</span><b>60</b><b>×7</b></div>
-      <div class="guide-row"><strong>GREENHOUSE</strong><span>3 of one rank + 2 of another</span><b>40</b><b>×4</b></div>
-      <div class="guide-row"><strong>FLOWERBED</strong><span>Exactly 5 same family</span><b>35</b><b>×4</b></div>
-      <div class="guide-row"><strong>VINE RUN</strong><span>Exactly 5 consecutive ranks</span><b>30</b><b>×4</b></div>
-      <div class="guide-row"><strong>THREE BUDS</strong><span>3+ of one rank</span><b>30</b><b>×3</b></div>
-      <div class="guide-row"><strong>TWIN ROOTS</strong><span>Two different pairs</span><b>20</b><b>×2</b></div>
-      <div class="guide-row"><strong>ROOT PAIR</strong><span>At least one pair</span><b>10</b><b>×2</b></div>
-      <div class="guide-row"><strong>LONE SPROUT</strong><span>No matching pattern</span><b>5</b><b>×1</b></div>
-    </div>
-    <p class="mono-muted">Final score = (base chips + rank chips + relic chips) × final multiplier. Fractions round down.</p>
+    <h3 class="market-section-title">Scoring hands · strongest match wins</h3>
+    <table class="hand-reference">
+      <thead><tr><th>Hand</th><th>Requirement</th><th>Base</th><th>Level</th></tr></thead>
+      <tbody id="hand-reference-body"></tbody>
+    </table>
+    <p class="muted">Score = (hand chips + scored-card ranks + relic chips) × final Mult. A Seed Study adds +10 chips and +0.5 Mult to one hand type.</p>
   </dialog>
 
   <script>
@@ -722,44 +648,52 @@
       { id: "fungus", name: "Fungus", short: "FUNGUS", color: "#bd6259", plant: "Toadstool" }
     ];
 
-    const CLEARINGS = [
-      { name: "Sunlit Meadow", target: 350 },
-      { name: "Fern Hollow", target: 430 },
-      { name: "Thornkeeper's Thicket", target: 540, boss: true },
-      { name: "Mushroom Glade", target: 680 },
-      { name: "Rainroot Canopy", target: 820 },
-      { name: "Heartroot Sanctum", target: 1000, boss: true }
+    const ANTES = [
+      { name: "Sunlit Meadow", targets: [350, 475, 650], bossFamily: "bloom" },
+      { name: "Fern Hollow", targets: [700, 950, 1300], bossFamily: "leaf" },
+      { name: "Thornkeeper's Thicket", targets: [1400, 1900, 2600], bossFamily: "root" },
+      { name: "Mushroom Glade", targets: [2800, 3800, 5200], bossFamily: "fungus" },
+      { name: "Rainroot Canopy", targets: [5600, 7600, 10400], bossFamily: "bloom" },
+      { name: "Heartroot Sanctum", targets: [11200, 15200, 20800], bossFamily: "leaf" }
+    ];
+
+    const ROUND_TYPES = [
+      { id: "small", name: "Small Clearing", hands: 4, discards: 3, reward: 3 },
+      { id: "big", name: "Big Clearing", hands: 4, discards: 3, reward: 4 },
+      { id: "boss", name: "Boss Clearing", hands: 3, discards: 2, reward: 6 }
+    ];
+
+    const HAND_TYPES = [
+      { id: "straight_flush", name: "Straight Flush", requirement: "Five consecutive ranks, same family", baseChips: 100, baseMult: 8 },
+      { id: "four_kind", name: "Four of a Kind", requirement: "Four cards share a rank", baseChips: 60, baseMult: 7 },
+      { id: "full_house", name: "Full House", requirement: "Three of one rank and a pair", baseChips: 40, baseMult: 4 },
+      { id: "flush", name: "Flush", requirement: "Five cards share a family", baseChips: 35, baseMult: 4 },
+      { id: "straight", name: "Straight", requirement: "Five consecutive ranks", baseChips: 30, baseMult: 4 },
+      { id: "three_kind", name: "Three of a Kind", requirement: "Three or more cards share a rank", baseChips: 30, baseMult: 3 },
+      { id: "two_pair", name: "Two Pair", requirement: "Two different pairs", baseChips: 20, baseMult: 2 },
+      { id: "pair", name: "Pair", requirement: "Two or more cards share a rank", baseChips: 10, baseMult: 2 },
+      { id: "high_card", name: "High Card", requirement: "No match; only the highest card scores", baseChips: 5, baseMult: 1 }
     ];
 
     const RELICS = [
-      { id: "sunstone", name: "SUNSTONE", description: "Every Bloom card played receives +3 additional chips.", short: "+3 Bloom chips", family: "bloom", art: "sunstone" },
-      { id: "rain_jar", name: "RAIN JAR", description: "Every Leaf card played receives +3 additional chips.", short: "+3 Leaf chips", family: "leaf", art: "rain_jar" },
-      { id: "root_crown", name: "ROOT CROWN", description: "Every Root card played receives +3 additional chips.", short: "+3 Root chips", family: "root", art: "root_crown" },
-      { id: "spore_lantern", name: "SPORE LANTERN", description: "Every Fungus card played receives +3 additional chips.", short: "+3 Fungus chips", family: "fungus", art: "spore_lantern" },
-      { id: "amber_resin", name: "AMBER RESIN", description: "Playing exactly five cards adds +1 multiplier.", short: "5 cards: +1 mult", art: "amber_resin" },
-      { id: "mycelium_knot", name: "MYCELIUM KNOT", description: "A hand with at least three different families adds +0.5 multiplier.", short: "3 families: +0.5", art: "mycelium_knot" },
-      { id: "fossil_seed", name: "FOSSIL SEED", description: "Vine Run and Wild Grove combinations receive +20 bonus chips.", short: "+20 Run / Grove", art: "fossil_seed" },
-      { id: "glass_dewdrop", name: "GLASS DEWDROP", description: "Flowerbed combinations receive +0.5 multiplier.", short: "Flowerbed: +0.5", art: "glass_dewdrop" }
+      { id: "sunstone", name: "SUNSTONE", description: "Each scored Bloom card adds +3 chips.", short: "+3 Bloom chips", family: "bloom", cost: 6, art: "sunstone" },
+      { id: "rain_jar", name: "RAIN JAR", description: "Each scored Leaf card adds +3 chips.", short: "+3 Leaf chips", family: "leaf", cost: 6, art: "rain_jar" },
+      { id: "root_crown", name: "ROOT CROWN", description: "Each scored Root card adds +3 chips.", short: "+3 Root chips", family: "root", cost: 6, art: "root_crown" },
+      { id: "spore_lantern", name: "SPORE LANTERN", description: "Each scored Fungus card adds +3 chips.", short: "+3 Fungus chips", family: "fungus", cost: 6, art: "spore_lantern" },
+      { id: "amber_resin", name: "AMBER RESIN", description: "Playing exactly five cards adds +1 Mult.", short: "5 cards: +1 Mult", cost: 7, art: "amber_resin" },
+      { id: "mycelium_knot", name: "MYCELIUM KNOT", description: "Three or more families in a played hand add +0.5 Mult.", short: "3 families: +0.5", cost: 7, art: "mycelium_knot" },
+      { id: "fossil_seed", name: "FOSSIL SEED", description: "Straight and Straight Flush hands gain +20 chips.", short: "+20 Straight chips", cost: 8, art: "fossil_seed" },
+      { id: "glass_dewdrop", name: "GLASS DEWDROP", description: "Flush and Straight Flush hands gain +0.5 Mult.", short: "Flush: +0.5 Mult", cost: 7, art: "glass_dewdrop" }
     ];
-
-    const COMBINATIONS = {
-      wild: { name: "WILD GROVE", baseChips: 100, baseMult: 8 },
-      canopy: { name: "ANCIENT CANOPY", baseChips: 60, baseMult: 7 },
-      greenhouse: { name: "GREENHOUSE", baseChips: 40, baseMult: 4 },
-      flowerbed: { name: "FLOWERBED", baseChips: 35, baseMult: 4 },
-      vine: { name: "VINE RUN", baseChips: 30, baseMult: 4 },
-      three: { name: "THREE BUDS", baseChips: 30, baseMult: 3 },
-      twin: { name: "TWIN ROOTS", baseChips: 20, baseMult: 2 },
-      pair: { name: "ROOT PAIR", baseChips: 10, baseMult: 2 },
-      lone: { name: "LONE SPROUT", baseChips: 5, baseMult: 1 }
-    };
 
     const state = {
       screen: "title",
-      clearingIndex: 0,
-      clearingScore: 0,
+      roundIndex: 0,
+      roundScore: 0,
       runScore: 0,
-      maxClearingReached: 0,
+      money: 4,
+      maxRoundReached: 0,
+      maxAnteReached: 0,
       handsLeft: 4,
       discardsLeft: 3,
       drawPile: [],
@@ -768,8 +702,11 @@
       selectedIds: new Set(),
       flashIds: new Set(),
       relics: [],
-      relicChoices: [],
-      busy: false
+      shopOffers: [],
+      handLevels: Object.fromEntries(HAND_TYPES.map((hand) => [hand.id, 1])),
+      bossFamily: null,
+      busy: false,
+      cashout: null
     };
 
     let audioContext = null;
@@ -778,12 +715,30 @@
     let soundEnabled = true;
 
     const $ = (id) => document.getElementById(id);
-    const SCREEN_IDS = ["title-screen", "game-screen", "reward-screen", "end-screen"];
+    const SCREEN_IDS = ["title-screen", "game-screen", "shop-screen", "end-screen"];
     const FAMILY_ORDER = new Map(FAMILIES.map((family, index) => [family.id, index]));
+    const TOTAL_ROUNDS = ANTES.length * ROUND_TYPES.length;
 
     function showScreen(name) {
       state.screen = name;
       SCREEN_IDS.forEach((id) => $(id).classList.toggle("active", id === `${name}-screen`));
+    }
+
+    function getRoundInfo(roundIndex = state.roundIndex) {
+      const boundedIndex = Math.max(0, Math.min(roundIndex, TOTAL_ROUNDS - 1));
+      const anteIndex = Math.floor(boundedIndex / ROUND_TYPES.length);
+      const roundTypeIndex = boundedIndex % ROUND_TYPES.length;
+      return {
+        roundIndex: boundedIndex,
+        roundNumber: boundedIndex + 1,
+        anteIndex,
+        anteNumber: anteIndex + 1,
+        roundTypeIndex,
+        ante: ANTES[anteIndex],
+        type: ROUND_TYPES[roundTypeIndex],
+        target: ANTES[anteIndex].targets[roundTypeIndex],
+        bossFamily: roundTypeIndex === 2 ? ANTES[anteIndex].bossFamily : null
+      };
     }
 
     function ensureAudio() {
@@ -829,7 +784,8 @@
         select: [523],
         play: [392, 523, 659],
         discard: [330, 247],
-        relic: [523, 659, 784],
+        buy: [523, 659],
+        sell: [330, 440],
         clear: [392, 494, 587, 784],
         victory: [392, 494, 587, 784, 988],
         failure: [294, 247, 196, 147]
@@ -886,19 +842,26 @@
       return drawn;
     }
 
-    function startClearing(index) {
-      state.clearingIndex = index;
-      state.clearingScore = 0;
-      state.handsLeft = index === 5 ? 3 : 4;
-      state.discardsLeft = index === 2 || index === 5 ? 2 : 3;
+    function startRound(roundIndex) {
+      if (roundIndex >= TOTAL_ROUNDS) {
+        endRun("victory");
+        return;
+      }
+      const info = getRoundInfo(roundIndex);
+      state.roundIndex = roundIndex;
+      state.roundScore = 0;
+      state.handsLeft = info.type.hands;
+      state.discardsLeft = info.type.discards;
+      state.bossFamily = info.bossFamily;
       state.drawPile = shuffleDeck(createDeck());
       state.discardPile = [];
       state.hand = drawCards(8);
       state.selectedIds.clear();
       state.flashIds.clear();
       state.busy = false;
-      state.maxClearingReached = Math.max(state.maxClearingReached, index + 1);
-      $("last-result").textContent = "The grove is waiting for its next pattern.";
+      state.maxRoundReached = Math.max(state.maxRoundReached, info.roundNumber);
+      state.maxAnteReached = Math.max(state.maxAnteReached, info.anteNumber);
+      $("last-result").textContent = "Only cards that make your hand score rank chips.";
       showScreen("game");
       renderGame();
     }
@@ -906,10 +869,12 @@
     function restartRun() {
       ensureAudio();
       playSound("play");
-      state.clearingIndex = 0;
-      state.clearingScore = 0;
+      state.roundIndex = 0;
+      state.roundScore = 0;
       state.runScore = 0;
-      state.maxClearingReached = 0;
+      state.money = 4;
+      state.maxRoundReached = 0;
+      state.maxAnteReached = 0;
       state.handsLeft = 4;
       state.discardsLeft = 3;
       state.drawPile = [];
@@ -918,15 +883,18 @@
       state.selectedIds = new Set();
       state.flashIds = new Set();
       state.relics = [];
-      state.relicChoices = [];
+      state.shopOffers = [];
+      state.handLevels = Object.fromEntries(HAND_TYPES.map((hand) => [hand.id, 1]));
+      state.bossFamily = null;
       state.busy = false;
-      startClearing(0);
+      state.cashout = null;
+      startRound(0);
     }
 
     function selectCard(cardId) {
       if (state.screen !== "game" || state.busy) return;
       const wasSelected = state.selectedIds.has(cardId);
-      if (state.selectedIds.has(cardId)) {
+      if (wasSelected) {
         state.selectedIds.delete(cardId);
       } else {
         if (state.selectedIds.size >= 5) return;
@@ -938,106 +906,117 @@
     }
 
     function evaluateCombination(cards) {
-      const rankCounts = new Map();
-      const families = new Set();
+      if (cards.length === 0) return { ...HAND_TYPES.find((hand) => hand.id === "high_card"), scoredCards: [] };
+      const groups = new Map();
       cards.forEach((card) => {
-        rankCounts.set(card.rank, (rankCounts.get(card.rank) || 0) + 1);
-        families.add(card.family);
+        if (!groups.has(card.rank)) groups.set(card.rank, []);
+        groups.get(card.rank).push(card);
       });
-      const counts = [...rankCounts.values()].sort((a, b) => b - a);
-      const sameFamilyFive = cards.length === 5 && families.size === 1;
-      const ranks = cards.map((card) => card.rank).sort((a, b) => a - b);
-      const straightFive = cards.length === 5 && new Set(ranks).size === 5 &&
-        ranks.every((rank, index) => index === 0 || rank === ranks[index - 1] + 1);
+      const rankGroups = [...groups.values()].sort((a, b) => b.length - a.length || b[0].rank - a[0].rank);
+      const rankCounts = rankGroups.map((group) => group.length);
+      const familySet = new Set(cards.map((card) => card.family));
+      const sortedRanks = cards.map((card) => card.rank).sort((a, b) => a - b);
+      const straight = cards.length === 5 && new Set(sortedRanks).size === 5 &&
+        sortedRanks.every((rank, index) => index === 0 || rank === sortedRanks[index - 1] + 1);
+      const flush = cards.length === 5 && familySet.size === 1;
+      const hand = (id, scoredCards) => ({ ...HAND_TYPES.find((item) => item.id === id), scoredCards });
 
-      if (straightFive && sameFamilyFive) return COMBINATIONS.wild;
-      if (counts[0] >= 4) return COMBINATIONS.canopy;
-      if (cards.length === 5 && counts.length === 2 && counts[0] === 3 && counts[1] === 2) return COMBINATIONS.greenhouse;
-      if (sameFamilyFive) return COMBINATIONS.flowerbed;
-      if (straightFive) return COMBINATIONS.vine;
-      if (counts[0] >= 3) return COMBINATIONS.three;
-      if (counts.filter((count) => count >= 2).length >= 2) return COMBINATIONS.twin;
-      if (counts[0] >= 2) return COMBINATIONS.pair;
-      return COMBINATIONS.lone;
+      if (straight && flush) return hand("straight_flush", cards);
+      if (rankCounts[0] >= 4) return hand("four_kind", rankGroups[0]);
+      if (cards.length === 5 && rankCounts.length === 2 && rankCounts[0] === 3 && rankCounts[1] === 2) return hand("full_house", cards);
+      if (flush) return hand("flush", cards);
+      if (straight) return hand("straight", cards);
+      if (rankCounts[0] >= 3) return hand("three_kind", rankGroups[0]);
+      const pairs = rankGroups.filter((group) => group.length >= 2);
+      if (pairs.length >= 2) return hand("two_pair", pairs.slice(0, 2).flat());
+      if (pairs.length === 1) return hand("pair", pairs[0]);
+      return hand("high_card", [cards.reduce((highest, card) => card.rank > highest.rank ? card : highest, cards[0])]);
     }
 
-    function applyRelics(cards, combination) {
+    function applyRelics(scoredCards, playedCards, hand) {
       let chipBonus = 0;
       let multiplierBonus = 0;
       const notes = [];
-      const owned = new Set(state.relics.map((relic) => relic.id));
-
-      const chipRelics = [
+      const relicIds = new Set(state.relics.map((relic) => relic.id));
+      const familiesByRelic = [
         ["sunstone", "bloom", "Sunstone"],
         ["rain_jar", "leaf", "Rain Jar"],
         ["root_crown", "root", "Root Crown"],
         ["spore_lantern", "fungus", "Spore Lantern"]
       ];
-      chipRelics.forEach(([id, family, name]) => {
-        if (!owned.has(id)) return;
-        const bonus = cards.filter((card) => card.family === family).length * 3;
+
+      familiesByRelic.forEach(([id, family, name]) => {
+        if (!relicIds.has(id)) return;
+        const cards = scoredCards.filter((card) => card.family === family && card.family !== state.bossFamily);
+        const bonus = cards.length * 3;
         if (bonus > 0) {
           chipBonus += bonus;
           notes.push(`${name} +${bonus}`);
         }
       });
-
-      if (owned.has("fossil_seed") && ["VINE RUN", "WILD GROVE"].includes(combination.name)) {
+      if (relicIds.has("fossil_seed") && ["straight", "straight_flush"].includes(hand.id)) {
         chipBonus += 20;
         notes.push("Fossil Seed +20");
       }
-      if (owned.has("amber_resin") && cards.length === 5) {
+      if (relicIds.has("amber_resin") && playedCards.length === 5) {
         multiplierBonus += 1;
-        notes.push("Amber Resin +1 mult");
+        notes.push("Amber Resin +1 Mult");
       }
-      if (owned.has("mycelium_knot") && new Set(cards.map((card) => card.family)).size >= 3) {
+      if (relicIds.has("mycelium_knot") && new Set(playedCards.map((card) => card.family)).size >= 3) {
         multiplierBonus += 0.5;
-        notes.push("Mycelium Knot +0.5 mult");
+        notes.push("Mycelium Knot +0.5 Mult");
       }
-      if (owned.has("glass_dewdrop") && combination.name === "FLOWERBED") {
+      if (relicIds.has("glass_dewdrop") && ["flush", "straight_flush"].includes(hand.id)) {
         multiplierBonus += 0.5;
-        notes.push("Glass Dewdrop +0.5 mult");
+        notes.push("Glass Dewdrop +0.5 Mult");
       }
       return { chipBonus, multiplierBonus, notes };
     }
 
-    function calculateScore(cards) {
-      const combination = evaluateCombination(cards);
-      const cardChips = cards.reduce((sum, card) => sum + card.rank, 0);
-      const relic = applyRelics(cards, combination);
-      const chips = combination.baseChips + cardChips + relic.chipBonus;
-      const multiplier = combination.baseMult + relic.multiplierBonus;
-      const score = Math.floor(chips * multiplier);
+    function calculateScore(playedCards) {
+      const hand = evaluateCombination(playedCards);
+      const level = state.handLevels[hand.id] || 1;
+      const baseChips = hand.baseChips + (level - 1) * 10;
+      const baseMult = hand.baseMult + (level - 1) * 0.5;
+      const scoredCards = hand.scoredCards.filter((card) => card.family !== state.bossFamily);
+      const cardChips = scoredCards.reduce((sum, card) => sum + card.rank, 0);
+      const relic = applyRelics(scoredCards, playedCards, hand);
+      const chips = baseChips + cardChips + relic.chipBonus;
+      const multiplier = baseMult + relic.multiplierBonus;
       return {
-        combination,
+        hand,
+        level,
+        baseChips,
+        baseMult,
+        scoredCards,
         cardChips,
         relicBonusChips: relic.chipBonus,
         relicBonusMult: relic.multiplierBonus,
         relicNotes: relic.notes,
         chips,
         multiplier,
-        score
+        score: Math.floor(chips * multiplier)
       };
     }
 
     function playHand() {
-      if (state.screen !== "game" || state.busy || state.handsLeft <= 0 || state.selectedIds.size < 1) return;
+      if (state.screen !== "game" || state.busy || state.handsLeft <= 0 || state.selectedIds.size < 1 || state.selectedIds.size > 5) return;
       const playedCards = state.hand.filter((card) => state.selectedIds.has(card.id));
-      if (playedCards.length < 1 || playedCards.length > 5) return;
+      if (playedCards.length < 1) return;
       const result = calculateScore(playedCards);
       playSound("play");
       state.busy = true;
       state.handsLeft -= 1;
-      state.clearingScore += result.score;
+      state.roundScore += result.score;
       state.runScore += result.score;
       state.discardPile.push(...playedCards);
       state.flashIds = new Set(playedCards.map((card) => card.id));
       state.selectedIds.clear();
-      updateSidebar();
+      renderSidebar();
       updatePiles();
       renderHand();
       renderScorePreview();
-      showScoringResult(result);
+      showScoringResult(result, playedCards);
 
       window.setTimeout(() => {
         const playedIds = new Set(playedCards.map((card) => card.id));
@@ -1046,8 +1025,8 @@
         state.flashIds.clear();
         state.busy = false;
         renderGame();
-        if (state.clearingScore >= CLEARINGS[state.clearingIndex].target) {
-          completeClearing();
+        if (state.roundScore >= getRoundInfo().target) {
+          completeRound();
         } else if (state.handsLeft === 0) {
           endRun("failure");
         }
@@ -1064,93 +1043,138 @@
       state.selectedIds.clear();
       playSound("discard");
       state.hand.push(...drawCards(discarded.length));
-      $("last-result").textContent = `${discarded.length} card${discarded.length === 1 ? "" : "s"} composted. No Growth Points earned.`;
+      $("last-result").textContent = `${discarded.length} card${discarded.length === 1 ? "" : "s"} composted. No chips scored; one discard spent.`;
       renderGame();
     }
 
-    function renderScorePreview() {
-      const cards = state.hand.filter((card) => state.selectedIds.has(card.id));
-      const chips = $("preview-chips");
-      const multiplier = $("preview-mult");
-      const total = $("preview-total");
-      const combo = $("combo-preview");
-      const detail = $("preview-detail");
-      if (cards.length === 0) {
-        chips.textContent = "0";
-        multiplier.textContent = "1.0";
-        total.textContent = "0";
-        combo.textContent = "SELECT PLANTS";
-        detail.textContent = "Choose 1–5 cards to see their pattern.";
-        return;
-      }
-      const result = calculateScore(cards);
-      chips.textContent = result.chips;
-      multiplier.textContent = result.multiplier.toFixed(1);
-      total.textContent = result.score;
-      combo.textContent = result.combination.name;
+    function showScoringResult(result, playedCards) {
+      const scored = result.scoredCards.map((card) => `${card.rank} ${card.family}`).join(", ") || "none";
+      const kickers = playedCards.length - result.scoredCards.length;
       const relicText = result.relicNotes.length ? ` · ${result.relicNotes.join(" / ")}` : "";
-      detail.textContent = `${result.combination.baseChips} base + ${result.cardChips} rank + ${result.relicBonusChips} relic chips${relicText}`;
-    }
-
-    function showScoringResult(result) {
-      const bonusText = result.relicNotes.length ? ` · ${result.relicNotes.join(" / ")}` : "";
-      $("last-result").innerHTML =
-        `<strong>${result.combination.name}</strong> · ` +
-        `${result.combination.baseChips} base + ${result.cardChips} rank + ${result.relicBonusChips} relic chips · ` +
-        `×${result.combination.baseMult.toFixed(1)}${result.relicBonusMult ? ` + ${result.relicBonusMult.toFixed(1)} relic mult` : ""}` +
-        `${bonusText} = <strong>${result.score} GP</strong>`;
+      $("last-result").textContent =
+        `${result.hand.name} Lv${result.level}: ${result.baseChips} base + ${result.cardChips} card + ${result.relicBonusChips} relic = ${result.chips} chips; ` +
+        `${result.baseMult.toFixed(1)} base Mult + ${result.relicBonusMult.toFixed(1)} relic = ${result.multiplier.toFixed(1)} Mult${relicText} = ${result.score.toLocaleString()} GP. Scored: ${scored}${kickers ? ` · ${kickers} kicker${kickers === 1 ? "" : "s"} did not score` : ""}.`;
       $("last-result").classList.remove("flash");
       void $("last-result").offsetWidth;
       $("last-result").classList.add("flash");
     }
 
-    function completeClearing() {
-      state.busy = true;
+    function updatePiles() {
+      $("draw-count").textContent = state.drawPile.length;
+      $("discard-count").textContent = state.discardPile.length;
+    }
+
+    function generateShopOffers() {
+      const availableRelics = RELICS.filter((relic) => !state.relics.some((owned) => owned.id === relic.id));
+      const relicOffers = shuffleDeck([...availableRelics]).slice(0, 2).map((relic) => ({
+        offerId: `${relic.id}-${Math.random().toString(36).slice(2, 8)}`,
+        type: "relic",
+        relic,
+        cost: relic.cost,
+        purchased: false
+      }));
+      const studyChoices = HAND_TYPES.filter((hand) => state.handLevels[hand.id] < 12);
+      if (studyChoices.length === 0) return relicOffers;
+      const studyHand = shuffleDeck([...studyChoices])[0];
+      const nextLevel = state.handLevels[studyHand.id] + 1;
+      return shuffleDeck([
+        ...relicOffers,
+        {
+          offerId: `study-${studyHand.id}-${Math.random().toString(36).slice(2, 8)}`,
+          type: "study",
+          handId: studyHand.id,
+          handName: studyHand.name,
+          nextLevel,
+          cost: 4 + Math.floor((nextLevel - 2) / 3),
+          purchased: false
+        }
+      ]);
+    }
+
+    function buyShopOffer(offerId) {
+      if (state.screen !== "shop") return;
+      const offer = state.shopOffers.find((item) => item.offerId === offerId);
+      if (!offer || offer.purchased || state.money < offer.cost) return;
+      if (offer.type === "relic" && state.relics.length >= 5) {
+        $("market-note").textContent = "All five relic slots are full. Sell one relic before buying another.";
+        return;
+      }
+      state.money -= offer.cost;
+      offer.purchased = true;
+      if (offer.type === "relic") {
+        state.relics.push({ ...offer.relic, paidCost: offer.cost });
+        $("market-note").textContent = `${offer.relic.name} joined your relic row.`;
+      } else {
+        state.handLevels[offer.handId] = offer.nextLevel;
+        $("market-note").textContent = `${offer.handName} reached Level ${offer.nextLevel}: +10 chips and +0.5 Mult.`;
+      }
+      playSound("buy");
+      renderMarket();
+    }
+
+    function sellRelic(relicId) {
+      if (state.screen !== "shop") return;
+      const index = state.relics.findIndex((relic) => relic.id === relicId);
+      if (index < 0) return;
+      const [relic] = state.relics.splice(index, 1);
+      const sale = Math.max(1, Math.floor((relic.paidCost || relic.cost) / 2));
+      state.money += sale;
+      $("market-note").textContent = `${relic.name} returned to the soil for ${sale}.`;
+      playSound("sell");
+      renderMarket();
+    }
+
+    function completeRound() {
       playSound("clear");
-      const clearing = CLEARINGS[state.clearingIndex];
-      if (state.clearingIndex === CLEARINGS.length - 1) {
+      if (state.roundIndex === TOTAL_ROUNDS - 1) {
         endRun("victory");
         return;
       }
-      state.relicChoices = generateRelicChoices();
-      $("reward-kicker").textContent = `CLEARING ${state.clearingIndex + 1} RESTORED`;
-      $("reward-title").textContent = "A new relic takes root";
-      $("reward-summary").textContent = `${clearing.name}: ${state.clearingScore} / ${clearing.target} Growth Points. Choose one relic for the journey ahead.`;
-      renderRelicChoices();
-      showScreen("reward");
+      const info = getRoundInfo();
+      const interest = Math.min(4, Math.floor(state.money / 5));
+      const unusedHands = state.handsLeft;
+      const cashReward = info.type.reward + unusedHands + interest;
+      state.money += cashReward;
+      state.cashout = { base: info.type.reward, unusedHands, interest, total: cashReward };
+      state.shopOffers = generateShopOffers();
+      $("market-kicker").textContent = `ANTE ${info.anteNumber} · ROUND ${info.roundNumber} CLEARED`;
+      $("market-summary").textContent = `${info.ante.name} · ${info.type.name} · ${state.roundScore.toLocaleString()} / ${info.target.toLocaleString()} GP`;
+      $("cashout-line").textContent = `Clearing reward $${info.type.reward} + ${unusedHands} unused hand${unusedHands === 1 ? "" : "s"} + $${interest} interest = +$${cashReward}.`;
+      $("market-note").textContent = "Relics change how cards score. Seed Studies permanently strengthen one hand type.";
+      $("continue-button").textContent = nextRoundLabel();
+      renderMarket();
+      showScreen("shop");
     }
 
-    function generateRelicChoices() {
-      const available = RELICS.filter((relic) => !state.relics.some((owned) => owned.id === relic.id));
-      return shuffleDeck(available).slice(0, 2);
+    function nextRoundLabel() {
+      const next = getRoundInfo(state.roundIndex + 1);
+      return next.anteIndex > getRoundInfo().anteIndex ? `ENTER ANTE ${next.anteNumber}` : `CONTINUE TO ${next.type.name.toUpperCase()}`;
     }
 
-    function chooseRelic(relicId) {
-      const relic = state.relicChoices.find((choice) => choice.id === relicId);
-      if (!relic || state.relics.some((owned) => owned.id === relic.id) || state.relics.length >= 5) return;
-      playSound("relic");
-      state.relics.push(relic);
-      state.relicChoices = [];
-      startClearing(state.clearingIndex + 1);
+    function advanceRound() {
+      if (state.screen !== "shop") return;
+      startRound(state.roundIndex + 1);
     }
 
     function endRun(outcome) {
       state.busy = false;
       playSound(outcome === "victory" ? "victory" : "failure");
       const bestScore = Number(localStorage.getItem("wildgrove-best-score") || 0);
-      const bestClearing = Number(localStorage.getItem("wildgrove-best-clearing") || 0);
+      const bestAnte = Number(localStorage.getItem("wildgrove-best-ante") || 0);
       localStorage.setItem("wildgrove-best-score", String(Math.max(bestScore, state.runScore)));
-      localStorage.setItem("wildgrove-best-clearing", String(Math.max(bestClearing, state.maxClearingReached)));
-      $("end-kicker").textContent = outcome === "victory" ? "THE SIX CLEARINGS ARE ONE" : "THE WILD HAS GROWN QUIET";
-      $("end-title").textContent = outcome === "victory" ? "GROVE RESTORED" : "RUN ENDED";
+      localStorage.setItem("wildgrove-best-ante", String(Math.max(bestAnte, state.maxAnteReached)));
+      const info = getRoundInfo();
+      $("end-kicker").textContent = outcome === "victory" ? "THE SIXTH BOSS HAS FALLEN" : "THE GROVE NEEDS ANOTHER SEASON";
+      $("end-title").textContent = outcome === "victory" ? "WILDGROVE RESTORED" : "RUN ENDED";
       $("end-summary").textContent = outcome === "victory"
-        ? "Every clearing is alive again. Your hand has found its way home."
-        : `The plants ran short in ${CLEARINGS[state.clearingIndex].name}. Gather another hand and return.`;
-      $("end-run-score").textContent = `${state.runScore} GP`;
-      $("end-best-clearing").textContent = `Highest clearing reached: ${state.maxClearingReached} / 6`;
+        ? "Every region is flourishing. Your hand found its way home."
+        : `The run ended at Ante ${info.anteNumber}, Round ${info.roundNumber}: ${info.ante.name} · ${info.type.name}.`;
+      $("end-run-score").textContent = `${state.runScore.toLocaleString()} GP`;
+      $("end-progress").textContent = `Furthest reached: Ante ${state.maxAnteReached} / 6 · Round ${state.maxRoundReached} / ${TOTAL_ROUNDS}`;
+      $("end-cash").textContent = `Cash carried home: $${state.money}`;
       $("end-relics").innerHTML = state.relics.length
         ? state.relics.map((relic) => `<span class="end-relic-chip">${relic.name}</span>`).join("")
-        : `<span class="mono-muted">No relics collected this run.</span>`;
+        : `<span class="muted">No relics collected this run.</span>`;
       $("restart-button").textContent = outcome === "victory" ? "PLAY AGAIN" : "RESTART RUN";
       showScreen("end");
     }
@@ -1164,23 +1188,32 @@
     }
 
     function renderSidebar() {
-      const clearing = CLEARINGS[state.clearingIndex];
-      $("clearing-count").textContent = `${String(state.clearingIndex + 1).padStart(2, "0")} / 06`;
-      $("clearing-name").textContent = clearing.name;
-      $("target-score").textContent = clearing.target;
-      $("clearing-score").textContent = state.clearingScore;
-      $("run-score").textContent = `${state.runScore} GP`;
-      $("top-run-score").textContent = state.runScore;
-      $("boss-badge").classList.toggle("visible", Boolean(clearing.boss));
-      const percentage = Math.min(100, (state.clearingScore / clearing.target) * 100);
-      $("progress-fill").style.width = `${percentage}%`;
-      const progress = $("progress-fill").parentElement;
-      progress.setAttribute("aria-valuemax", clearing.target);
-      progress.setAttribute("aria-valuenow", state.clearingScore);
+      const info = getRoundInfo();
+      const family = FAMILIES.find((item) => item.id === info.bossFamily);
+      $("ante-count").textContent = `${info.anteNumber} / 6`;
+      $("round-count").textContent = `ROUND ${info.roundNumber} / ${TOTAL_ROUNDS}`;
+      $("region-name").textContent = info.ante.name;
+      $("blind-badge").textContent = info.type.name;
+      $("blind-badge").classList.toggle("boss", Boolean(info.bossFamily));
+      $("boss-rule").classList.toggle("visible", Boolean(info.bossFamily));
+      $("boss-rule").textContent = info.bossFamily
+        ? `${family.name} cards still form hands but score no rank or family-relic chips.`
+        : "";
+      $("table-round-title").textContent = `${info.type.name.toUpperCase()} · ${info.ante.name.toUpperCase()}`;
+      $("target-score").textContent = info.target.toLocaleString();
+      $("clearing-score").textContent = state.roundScore.toLocaleString();
+      $("run-score").textContent = `${state.runScore.toLocaleString()} GP`;
+      $("top-run-score").textContent = state.runScore.toLocaleString();
+      $("cash").textContent = `${state.money}`;
+      $("top-money").textContent = `${state.money}`;
       $("hands-left").textContent = state.handsLeft;
       $("discards-left").textContent = state.discardsLeft;
-      renderPips($("hands-pips"), state.handsLeft, state.clearingIndex === 5 ? 3 : 4);
-      renderPips($("discards-pips"), state.discardsLeft, state.clearingIndex === 2 || state.clearingIndex === 5 ? 2 : 3);
+      const percentage = Math.min(100, state.roundScore / info.target * 100);
+      $("progress-fill").style.width = `${percentage}%`;
+      $("progress-fill").parentElement.setAttribute("aria-valuemax", info.target);
+      $("progress-fill").parentElement.setAttribute("aria-valuenow", state.roundScore);
+      renderPips($("hands-pips"), state.handsLeft, info.type.hands);
+      renderPips($("discards-pips"), state.discardsLeft, info.type.discards);
     }
 
     function renderPips(container, remaining, total) {
@@ -1210,67 +1243,134 @@
 
     function renderHand() {
       const container = $("card-hand");
+      const selectedCards = state.hand.filter((card) => state.selectedIds.has(card.id));
+      const scoredIds = new Set(selectedCards.length ? calculateScore(selectedCards).scoredCards.map((card) => card.id) : []);
       container.innerHTML = "";
       state.hand.forEach((card) => {
         const family = FAMILIES.find((item) => item.id === card.family);
         const selected = state.selectedIds.has(card.id);
-        const relicAddsChips = state.relics.some((relic) => relic.family === card.family);
+        const scores = scoredIds.has(card.id);
+        const familyRelic = state.relics.some((relic) => relic.family === card.family);
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `playing-card family-${card.family}${selected ? " selected" : ""}${state.flashIds.has(card.id) ? " scoring" : ""}`;
+        button.className = `playing-card family-${card.family}${selected ? " selected" : ""}${selected && scores ? " scores-hand" : ""}${selected && !scores ? " kicker-card" : ""}${state.flashIds.has(card.id) ? " scoring" : ""}`;
         button.setAttribute("aria-pressed", String(selected));
-        button.setAttribute("aria-label", `${family.name} ${card.rank}${relicAddsChips ? ", receives 3 relic bonus chips" : ""}`);
+        button.setAttribute("aria-label", `${family.name} ${card.rank}${selected ? (scores ? ", scores rank chips" : ", kicker, no rank chips") : ""}`);
+        button.title = selected ? (scores ? "Scores rank chips." : "Kicker: played and discarded, but adds no rank chips.") : `${family.name} ${card.rank}`;
         button.disabled = state.busy;
         button.innerHTML =
           `<span class="card-topline"><strong class="card-rank">${card.rank}</strong><span class="card-family-mini">${family.short}</span></span>` +
           `<canvas class="plant-art" width="84" height="80" aria-hidden="true"></canvas>` +
           `<span class="card-plant-name">${family.plant} · ${card.rank}</span>` +
           `<span class="card-family-name">${family.name.toUpperCase()}</span>` +
-          `${relicAddsChips ? `<span class="card-relic-mark">+3</span>` : ""}` +
+          `${familyRelic ? `<span class="card-relic-mark">+3</span>` : ""}` +
           `<span class="card-rank-bottom" aria-hidden="true">${card.rank}</span>`;
         button.addEventListener("click", () => selectCard(card.id));
         container.appendChild(button);
         drawFamilyArt(button.querySelector("canvas"), card.family, card.rank);
       });
       $("hand-count").textContent = `${state.hand.length} PLANTS · ${state.drawPile.length} IN DRAW PILE`;
-      const selectedCount = state.selectedIds.size;
-      $("selected-count").innerHTML = `<strong>${selectedCount}</strong> / 5`;
-      $("play-button").disabled = state.busy || state.handsLeft <= 0 || selectedCount === 0;
-      $("discard-button").disabled = state.busy || state.discardsLeft <= 0 || selectedCount === 0 || selectedCount > 5;
+      const count = state.selectedIds.size;
+      $("selected-count").innerHTML = `<strong>${count}</strong> / 5`;
+      $("play-button").disabled = state.busy || state.handsLeft <= 0 || count === 0;
+      $("discard-button").disabled = state.busy || state.discardsLeft <= 0 || count === 0 || count > 5;
+      $("sort-rank-button").disabled = state.busy;
+      $("sort-suit-button").disabled = state.busy;
     }
 
-    function updateSidebar() {
-      renderSidebar();
+    function renderScorePreview() {
+      const cards = state.hand.filter((card) => state.selectedIds.has(card.id));
+      if (cards.length === 0) {
+        $("preview-chips").textContent = "0";
+        $("preview-mult").textContent = "1.0";
+        $("preview-total").textContent = "0";
+        $("combo-preview").textContent = "SELECT PLANTS";
+        $("preview-detail").textContent = "Choose 1–5 cards to see their scoring hand.";
+        return;
+      }
+      const result = calculateScore(cards);
+      $("preview-chips").textContent = result.chips.toLocaleString();
+      $("preview-mult").textContent = result.multiplier.toFixed(1);
+      $("preview-total").textContent = result.score.toLocaleString();
+      $("combo-preview").textContent = `${result.hand.name.toUpperCase()} · LVL ${result.level}`;
+      const ranks = result.scoredCards.map((card) => card.rank).join(" + ") || "none";
+      const kickers = cards.length - result.scoredCards.length;
+      $("preview-detail").textContent = `${result.baseChips} base + ${result.cardChips} card + ${result.relicBonusChips} relic = ${result.chips} chips · ${result.baseMult.toFixed(1)} + ${result.relicBonusMult.toFixed(1)} Mult · scored ranks: ${ranks}${kickers ? ` · ${kickers} kickers score 0` : ""}`;
     }
 
-    function updatePiles() {
-      $("draw-count").textContent = state.drawPile.length;
-      $("discard-count").textContent = state.discardPile.length;
+    function renderRunInfo() {
+      const info = getRoundInfo();
+      const family = FAMILIES.find((item) => item.id === info.bossFamily);
+      $("info-boss-rule").textContent = info.bossFamily
+        ? `BOSS RULE — ${family.name} is silenced this round. Those cards still identify hands, but add no rank or matching-relic chips.`
+        : "CURRENT ROUND — No family is silenced. Boss rules appear on the third round of each Ante.";
+      $("info-snapshot").innerHTML = `
+        <div class="snapshot-cell"><span>Ante</span><strong>${info.anteNumber} / 6</strong></div>
+        <div class="snapshot-cell"><span>Round</span><strong>${info.roundNumber} / ${TOTAL_ROUNDS}</strong></div>
+        <div class="snapshot-cell"><span>Cash</span><strong>$${state.money}</strong></div>
+        <div class="snapshot-cell"><span>Run score</span><strong>${state.runScore.toLocaleString()} GP</strong></div>`;
     }
 
-    function renderRelicChoices() {
-      const container = $("relic-choices");
-      container.innerHTML = "";
-      state.relicChoices.forEach((relic) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "relic-choice";
-        button.innerHTML = `<canvas width="76" height="76" aria-hidden="true"></canvas><span><strong>${relic.name}</strong><span>${relic.description}</span></span>`;
-        button.addEventListener("click", () => chooseRelic(relic.id));
-        container.appendChild(button);
-        drawRelicArt(button.querySelector("canvas"), relic.art);
+    function renderMarket() {
+      $("market-money").textContent = `$${state.money}`;
+      const offers = $("market-offers");
+      offers.innerHTML = "";
+      state.shopOffers.forEach((offer) => {
+        const item = document.createElement("article");
+        item.className = `market-offer${offer.purchased ? " purchased" : ""}`;
+        const title = offer.type === "relic" ? offer.relic.name : `${offer.handName} SEED STUDY`;
+        const description = offer.type === "relic" ? offer.relic.description : `Raise ${offer.handName} to Level ${offer.nextLevel}. +10 hand chips and +0.5 Mult.`;
+        const art = offer.type === "relic"
+          ? `<canvas class="offer-art relic-offer-art" width="52" height="52" aria-hidden="true"></canvas>`
+          : `<canvas class="offer-art study-offer-art" width="52" height="52" aria-hidden="true"></canvas>`;
+        const full = offer.type === "relic" && state.relics.length >= 5;
+        const disabled = offer.purchased || state.money < offer.cost || full;
+        const label = offer.purchased ? "PURCHASED" : full ? "SELL A RELIC FIRST" : state.money < offer.cost ? `NEED $${offer.cost}` : `BUY · $${offer.cost}`;
+        item.innerHTML = `${art}<h3>${title}</h3><p>${description}</p>${offer.type === "study" ? `<span class="offer-level">CURRENT LEVEL ${offer.nextLevel - 1}</span>` : ""}<button class="pixel-button ${offer.type === "study" ? "blue" : "secondary"}" type="button" ${disabled ? "disabled" : ""}>${label}</button>`;
+        item.querySelector("button").addEventListener("click", () => buyShopOffer(offer.offerId));
+        offers.appendChild(item);
+        if (offer.type === "relic") drawRelicArt(item.querySelector("canvas"), offer.relic.art);
+        else drawStudyArt(item.querySelector("canvas"), offer.handId);
       });
+
+      const owned = $("owned-relics");
+      owned.innerHTML = "";
+      if (state.relics.length === 0) {
+        owned.innerHTML = `<span class="muted">No relics to sell.</span>`;
+      } else {
+        state.relics.forEach((relic) => {
+          const sale = Math.max(1, Math.floor((relic.paidCost || relic.cost) / 2));
+          const card = document.createElement("div");
+          card.className = "owned-relic";
+          card.innerHTML = `<span>${relic.name}</span><button type="button" aria-label="Sell ${relic.name} for ${sale} dollars">SELL +$${sale}</button>`;
+          card.querySelector("button").addEventListener("click", () => sellRelic(relic.id));
+          owned.appendChild(card);
+        });
+      }
+    }
+
+    function renderHandReference() {
+      $("hand-reference-body").innerHTML = HAND_TYPES.map((hand) => {
+        const level = state.handLevels[hand.id];
+        return `<tr><td><strong>${hand.name}</strong></td><td>${hand.requirement}</td><td>${hand.baseChips + (level - 1) * 10} × ${(hand.baseMult + (level - 1) * 0.5).toFixed(1)}</td><td>Lv ${level}</td></tr>`;
+      }).join("");
     }
 
     function sortByRank() {
-      const order = new Map(FAMILIES.map((family, index) => [family.id, index]));
-      state.hand.sort((a, b) => a.rank - b.rank || order.get(a.family) - order.get(b.family));
+      if (state.busy) return;
+      state.hand.sort((a, b) => a.rank - b.rank || FAMILY_ORDER.get(a.family) - FAMILY_ORDER.get(b.family));
       renderHand();
     }
 
     function sortByFamily() {
+      if (state.busy) return;
       state.hand.sort((a, b) => FAMILY_ORDER.get(a.family) - FAMILY_ORDER.get(b.family) || a.rank - b.rank);
       renderHand();
+    }
+
+    function loadRecords() {
+      $("best-score").textContent = `${Number(localStorage.getItem("wildgrove-best-score") || 0).toLocaleString()} GP`;
+      $("best-ante").textContent = `${Number(localStorage.getItem("wildgrove-best-ante") || 0)} / 6`;
     }
 
     function drawFamilyArt(canvas, familyId, rank) {
@@ -1283,21 +1383,11 @@
       const backgrounds = { bloom: "#f5d6c6", leaf: "#d7e1bc", root: "#d8c29d", fungus: "#e1cdd9" };
       px(0, 0, 21, 20, backgrounds[familyId]);
       px(0, 15, 21, 5, "#a89a70");
-
       if (familyId === "bloom") {
-        px(10, 7, 2, 10, "#46784a");
-        px(7, 12, 4, 2, "#5c9252");
-        px(11, 14, 4, 2, "#6d9a51");
+        px(10, 7, 2, 10, "#46784a"); px(7, 12, 4, 2, "#5c9252"); px(11, 14, 4, 2, "#6d9a51");
         const petal = rank % 2 ? "#e78a97" : "#f1c74f";
-        px(7, 3, 8, 2, petal);
-        px(6, 5, 10, 3, petal);
-        px(8, 8, 7, 2, petal);
-        px(9, 5, 4, 4, "#eebc50");
-        px(10, 6, 2, 2, "#885333");
-        if (rank >= 6) {
-          px(4, 8, 2, 2, "#eaa3a3");
-          px(15, 3, 2, 2, "#f2cb5e");
-        }
+        px(7, 3, 8, 2, petal); px(6, 5, 10, 3, petal); px(8, 8, 7, 2, petal); px(9, 5, 4, 4, "#eebc50"); px(10, 6, 2, 2, "#885333");
+        if (rank >= 6) { px(4, 8, 2, 2, "#eaa3a3"); px(15, 3, 2, 2, "#f2cb5e"); }
       } else if (familyId === "leaf") {
         px(10, 3, 2, 14, "#446b43");
         for (let y = 4; y <= 13; y += 3) {
@@ -1305,32 +1395,17 @@
           px(10 - spread, y, spread, 2, y % 2 ? "#658d50" : "#7ba15c");
           px(12, y - 1, spread, 2, y % 2 ? "#7ba15c" : "#658d50");
         }
-        px(8, 3, 5, 2, "#88a95c");
-        px(5, 8, 3, 1, "#aec079");
+        px(8, 3, 5, 2, "#88a95c"); px(5, 8, 3, 1, "#aec079");
       } else if (familyId === "root") {
-        px(9, 7, 4, 9, "#805938");
-        px(7, 11, 3, 2, "#986b42");
-        px(12, 12, 3, 2, "#986b42");
-        px(3, 4, 14, 5, "#426743");
-        px(5, 2, 11, 5, "#59804c");
-        px(7, 1, 7, 3, "#799354");
-        px(10, 15, 2, 3, "#9d7046");
-        if (rank >= 6) {
-          px(4, 9, 3, 2, "#71924f");
-          px(14, 9, 3, 2, "#71924f");
-        }
+        px(9, 7, 4, 9, "#805938"); px(7, 11, 3, 2, "#986b42"); px(12, 12, 3, 2, "#986b42");
+        px(3, 4, 14, 5, "#426743"); px(5, 2, 11, 5, "#59804c"); px(7, 1, 7, 3, "#799354"); px(10, 15, 2, 3, "#9d7046");
+        if (rank >= 6) { px(4, 9, 3, 2, "#71924f"); px(14, 9, 3, 2, "#71924f"); }
       } else {
-        px(8, 9, 6, 7, "#e8d8b8");
-        px(7, 8, 8, 2, "#d5c19b");
-        px(4, 5, 14, 4, rank % 2 ? "#b95850" : "#936b94");
-        px(6, 3, 10, 3, rank % 2 ? "#d27667" : "#aa82a7");
-        px(9, 2, 5, 2, rank % 2 ? "#df8b72" : "#b998ae");
-        px(7, 5, 2, 1, "#f7e9c9");
-        px(14, 6, 2, 1, "#f7e9c9");
-        px(10, 10, 1, 2, "#bba98b");
+        px(8, 9, 6, 7, "#e8d8b8"); px(7, 8, 8, 2, "#d5c19b");
+        px(4, 5, 14, 4, rank % 2 ? "#b95850" : "#936b94"); px(6, 3, 10, 3, rank % 2 ? "#d27667" : "#aa82a7");
+        px(9, 2, 5, 2, rank % 2 ? "#df8b72" : "#b998ae"); px(7, 5, 2, 1, "#f7e9c9"); px(14, 6, 2, 1, "#f7e9c9"); px(10, 10, 1, 2, "#bba98b");
       }
-      px(2, 17, 3, 1, "#71834d");
-      px(16, 17, 3, 1, "#71834d");
+      px(2, 17, 3, 1, "#71834d"); px(16, 17, 3, 1, "#71834d");
       ctx.restore();
     }
 
@@ -1362,22 +1437,44 @@
       ctx.restore();
     }
 
-    function loadRecords() {
-      $("best-score").textContent = `${Number(localStorage.getItem("wildgrove-best-score") || 0)} GP`;
-      $("best-clearing").textContent = `${Number(localStorage.getItem("wildgrove-best-clearing") || 0)} / 6`;
+    function drawStudyArt(canvas, handId) {
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(canvas.width / 13, canvas.height / 13);
+      const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+      px(1, 1, 11, 11, "#243c2b");
+      px(3, 3, 7, 1, "#e8d89c");
+      px(3, 5, 2, 2, "#dfb85b");
+      px(6, 5, 4, 1, "#9ab273");
+      px(6, 6, 3, 1, "#9ab273");
+      px(3, 8, 2, 2, "#c87968");
+      px(6, 8, 4, 1, "#9ab273");
+      px(6, 9, 3, 1, "#9ab273");
+      px(4, 11, 6, 1, "#d9c17b");
+      ctx.restore();
+      canvas.setAttribute("aria-label", `${handId} Seed Study`);
+    }
+
+    function openRunInfo() {
+      renderRunInfo();
+      renderHandReference();
+      $("run-info-dialog").showModal();
     }
 
     $("start-button").addEventListener("click", restartRun);
     $("restart-button").addEventListener("click", restartRun);
-    $("audio-toggle").addEventListener("click", toggleAudio);
     $("play-button").addEventListener("click", playHand);
     $("discard-button").addEventListener("click", discardCards);
     $("sort-rank-button").addEventListener("click", sortByRank);
-    $("sort-family-button").addEventListener("click", sortByFamily);
-    $("guide-button").addEventListener("click", () => $("guide-dialog").showModal());
-    $("close-guide-button").addEventListener("click", () => $("guide-dialog").close());
-    $("guide-dialog").addEventListener("click", (event) => {
-      if (event.target === $("guide-dialog")) $("guide-dialog").close();
+    $("sort-suit-button").addEventListener("click", sortByFamily);
+    $("run-info-button").addEventListener("click", openRunInfo);
+    $("close-info-button").addEventListener("click", () => $("run-info-dialog").close());
+    $("audio-toggle").addEventListener("click", toggleAudio);
+    $("continue-button").addEventListener("click", advanceRound);
+    $("run-info-dialog").addEventListener("click", (event) => {
+      if (event.target === $("run-info-dialog")) $("run-info-dialog").close();
     });
     loadRecords();
   </script>
