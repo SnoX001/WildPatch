@@ -3,419 +3,847 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172d24">
-  <title>WILDGROVE — A Nature Roguelike</title>
+  <meta name="theme-color" content="#14261d">
+  <title>WILDGROVE — The Wilds Are in Your Hand</title>
   <style>
     :root {
-      color-scheme: dark;
-      --forest: #172d24;
-      --forest-deep: #102019;
-      --panel: #234333;
-      --panel-light: #315640;
-      --moss: #82945a;
-      --cream: #f3e8c8;
-      --muted: #c1c6a2;
-      --gold: #e4bd68;
-      --red: #c36c59;
-      --line: #577451;
-      --ink: #1c2a20;
-      --pixel: "Courier New", Courier, monospace;
+      --night: #12231b;
+      --deep: #172d22;
+      --felt: #24402e;
+      --felt-light: #31543a;
+      --cream: #f5ebd2;
+      --paper: #eadfbe;
+      --ink: #263126;
+      --muted: #b7c19d;
+      --gold: #efc766;
+      --pink: #e58b91;
+      --green: #83b468;
+      --brown: #b78356;
+      --red: #d66b61;
+      --violet: #9c83a5;
+      --line: #57714e;
+      --mono: "Courier New", Courier, monospace;
     }
 
     * { box-sizing: border-box; }
-
+    html { min-width: 320px; background: var(--night); }
     body {
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
       color: var(--cream);
-      background:
-        radial-gradient(ellipse at 50% 0%, #35523a 0, transparent 56%),
-        repeating-linear-gradient(0deg, #ffffff04 0 1px, transparent 1px 5px),
-        var(--forest-deep);
-      font: 14px/1.45 var(--pixel);
+      background: var(--night);
+      font: 14px/1.35 var(--mono);
       image-rendering: pixelated;
     }
-
-    button {
-      border: 2px solid var(--gold);
-      border-radius: 0;
-      padding: 11px 16px;
-      color: var(--ink);
-      background: var(--gold);
-      font: bold 13px var(--pixel);
-      letter-spacing: .04em;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 #111b15;
-      transition: transform .12s, filter .12s, opacity .12s;
+    button { font: inherit; }
+    button:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 3px solid #fff3a8;
+      outline-offset: 3px;
     }
-    button:hover:not(:disabled) { transform: translate(-1px, -2px); filter: brightness(1.08); }
-    button:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #111b15; }
-    button:disabled { cursor: not-allowed; opacity: .43; }
-    button.secondary { color: var(--cream); background: var(--panel-light); border-color: var(--moss); }
-    button.danger { color: #fff3dc; background: #854d3d; border-color: #d18468; }
-
-    .screen { display: none; }
+    .screen { display: none; min-height: 100vh; }
     .screen.active { display: block; }
-    .screen.centered.active { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
-    .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 28px; }
-    .panel {
-      border: 2px solid var(--line);
-      background: linear-gradient(145deg, #2a4a37, #203b2d);
-      box-shadow: 5px 5px 0 #0b1711b8;
+    .screen.centered.active { display: grid; place-items: center; padding: 22px; }
+    .pixel-button {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 2px solid #ffe29a;
+      border-radius: 2px;
+      color: #233225;
+      background: var(--gold);
+      box-shadow: 4px 4px 0 #0b1710;
+      font-weight: 900;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .12s, filter .12s, box-shadow .12s;
     }
-    .eyebrow { color: var(--gold); font-size: 11px; letter-spacing: .17em; text-transform: uppercase; }
-    .section-title { margin: 0 0 10px; font-size: 12px; color: var(--muted); letter-spacing: .13em; text-transform: uppercase; }
-    .small { color: var(--muted); font-size: 11px; }
+    .pixel-button:hover:not(:disabled) { transform: translate(-2px, -2px); filter: brightness(1.08); }
+    .pixel-button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0b1710; }
+    .pixel-button:disabled { opacity: .42; cursor: not-allowed; }
+    .pixel-button.secondary { color: var(--cream); background: #35533c; border-color: #78915f; }
+    .pixel-button.subtle { min-height: 38px; padding: 7px 10px; color: var(--muted); background: #1b3024; border-color: #4c6748; font-size: 11px; }
+    .kicker { color: var(--gold); font-size: 10px; letter-spacing: .17em; text-transform: uppercase; }
+    .screen-heading { margin: 0; font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
+    .mono-muted { color: var(--muted); font-size: 11px; }
 
-    /* Title and end screens */
-    .title-card {
-      position: relative;
-      width: min(680px, 100%);
+    /* Title */
+    #title-screen {
       overflow: hidden;
-      padding: 45px 28px 34px;
-      text-align: center;
-      border: 3px solid #87915c;
-      background: linear-gradient(180deg, #203f2d 0%, #172d24 75%);
-      box-shadow: 8px 8px 0 #0b1711;
-    }
-    .title-card::before, .title-card::after {
-      position: absolute;
-      content: "";
-      z-index: 0;
-      bottom: 0;
-      width: 42%;
-      height: 190px;
-      opacity: .65;
+      position: relative;
+      align-items: center;
+      justify-items: center;
+      padding: 26px;
       background:
-        linear-gradient(135deg, transparent 35%, #10251b 35% 52%, transparent 52%) 0 0 / 80px 75px,
-        linear-gradient(45deg, transparent 35%, #183426 35% 55%, transparent 55%) 16px 25px / 92px 84px;
-      pointer-events: none;
+        radial-gradient(ellipse at 50% 80%, #51734333, transparent 47%),
+        linear-gradient(180deg, #193527 0%, #11231a 78%, #0c1912 100%);
     }
-    .title-card::before { left: 0; }
-    .title-card::after { right: 0; transform: scaleX(-1); }
-    .title-content { position: relative; z-index: 1; }
-    .title-mark { margin: 0; color: var(--cream); font-size: clamp(42px, 10vw, 78px); line-height: .95; letter-spacing: .03em; text-shadow: 5px 5px 0 #101e16, 8px 8px 0 #61754b; }
-    .title-sub { margin: 20px 0 28px; color: var(--muted); letter-spacing: .14em; }
-    .records { display: flex; justify-content: center; gap: 30px; margin: 0 0 28px; }
-    .record strong { display: block; color: var(--gold); font-size: 22px; }
-    .forest-art { height: 75px; margin: 0 auto 24px; display: flex; justify-content: center; align-items: end; gap: 10px; }
-    .pine { position: relative; width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 65px solid #3e6444; filter: drop-shadow(4px 4px 0 #12251a); }
-    .pine::after { content: ""; position: absolute; top: 26px; left: -7px; width: 14px; height: 24px; background: #785842; }
-    .pine:nth-child(2) { transform: scale(.72); transform-origin: bottom; border-bottom-color: #526e48; }
-    .pine:nth-child(3) { transform: scale(.88); transform-origin: bottom; border-bottom-color: #344f3c; }
-    .pine:nth-child(4) { transform: scale(.62); transform-origin: bottom; border-bottom-color: #63764a; }
-    .message-card { width: min(620px, 100%); padding: 32px; text-align: center; }
-    .message-card h1 { margin: 0 0 12px; font-size: clamp(30px, 7vw, 52px); color: var(--gold); }
-    .message-card p { color: var(--muted); }
+    #title-screen::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: .23;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 5px);
+      mask-image: linear-gradient(transparent, black 80%);
+    }
+    .title-scene { position: relative; z-index: 1; width: min(760px, 100%); text-align: center; }
+    .title-logo {
+      margin: 5px 0 9px;
+      color: var(--cream);
+      font-size: clamp(42px, 9vw, 82px);
+      line-height: .9;
+      letter-spacing: .05em;
+      text-shadow: 5px 5px 0 #263d2b, 9px 9px 0 #0b1710;
+    }
+    .title-line { margin: 15px 0 26px; color: #d1d2b2; letter-spacing: .1em; }
+    .forest-scene { display: block; width: min(590px, 96%); height: auto; margin: 0 auto 15px; }
+    .title-records { display: flex; justify-content: center; gap: 30px; margin: 12px auto 23px; }
+    .title-record strong { display: block; color: var(--gold); font-size: 22px; }
+    .title-record span { display: block; color: var(--muted); font-size: 9px; letter-spacing: .1em; }
 
-    /* Main game */
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-    .brand { margin: 0; font-size: 22px; letter-spacing: .09em; }
-    .brand span { color: var(--gold); }
-    .round-label { color: var(--muted); text-align: right; }
-    .scoreboard { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; padding: 13px; margin-bottom: 12px; }
-    .stat { min-width: 0; padding: 2px 8px; border-left: 2px solid var(--line); }
-    .stat:first-child { border-left: 0; }
-    .stat-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-    .stat-value { display: block; margin-top: 2px; color: var(--cream); font-size: 20px; font-weight: bold; white-space: nowrap; }
-    .stat-value.target { color: var(--gold); }
-    .stat-value.compact { font-size: 15px; }
-    .score-track { height: 8px; margin-top: 8px; border: 1px solid #61764d; background: #13261b; }
-    .score-fill { width: 0; height: 100%; background: var(--gold); transition: width .45s ease; }
-    .info-grid { display: grid; grid-template-columns: minmax(210px, .85fr) minmax(290px, 1.15fr) minmax(220px, .9fr); gap: 12px; margin-bottom: 12px; }
-    .info-panel { min-height: 144px; padding: 13px; }
-    .relic-list { display: flex; flex-wrap: wrap; gap: 7px; }
-    .relic-chip { padding: 6px 7px; color: var(--gold); background: #172c22; border: 1px solid #677c4f; font-size: 10px; }
-    .empty-note { color: #a4ad8d; font-size: 11px; }
-    .combo-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; margin: 0; padding: 0; list-style: none; }
-    .combo-list li { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 10px; }
-    .combo-list b { color: var(--cream); }
-    .combo-list span { white-space: nowrap; color: var(--gold); }
-    .result-box { min-height: 84px; padding: 9px; background: #172c22; border-left: 3px solid var(--gold); }
-    .result-box strong { display: block; color: var(--gold); font-size: 13px; margin-bottom: 3px; }
-    .result-box p { margin: 0; font-size: 10px; color: var(--muted); }
-    .hand-panel { padding: 13px; }
-    .hand-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .card-hand { display: grid; grid-template-columns: repeat(8, minmax(82px, 1fr)); gap: 9px; align-items: stretch; }
-    .plant-card {
+    /* Table layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: clamp(225px, 18.5vw, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+      background: var(--night);
+    }
+    .clearing-sidebar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 25px 20px 20px;
+      border-right: 3px solid #0b1911;
+      background:
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 8px 8px,
+        linear-gradient(180deg, #24412d, #172c21 72%, #12231a);
+      box-shadow: 5px 0 16px #07120b77;
+      z-index: 2;
+    }
+    .sidebar-brand { margin: 0 0 30px; color: var(--cream); font-size: 19px; letter-spacing: .1em; }
+    .sidebar-brand span { color: var(--gold); }
+    .clearing-number { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .round-fraction { color: var(--gold); font-weight: bold; font-size: 15px; }
+    .boss-badge {
+      display: none;
+      width: max-content;
+      margin-bottom: 10px;
+      padding: 5px 8px;
+      color: #ffd5c1;
+      border: 1px solid #bd6e59;
+      background: #693b34;
+      font-size: 10px;
+      letter-spacing: .1em;
+    }
+    .boss-badge.visible { display: block; }
+    .clearing-name { min-height: 62px; margin: 0 0 22px; color: var(--cream); font-size: 23px; line-height: 1.05; }
+    .score-panel { padding: 13px 0 18px; border-top: 1px solid #78906a55; border-bottom: 1px solid #78906a55; }
+    .score-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .score-current { display: block; margin-top: 3px; color: #fff3cf; font-size: 42px; line-height: 1; font-weight: bold; }
+    .score-target { display: flex; align-items: baseline; gap: 6px; margin-top: 7px; color: var(--gold); }
+    .score-target strong { font-size: 19px; }
+    .score-target span { color: var(--muted); font-size: 10px; }
+    .progress-track { height: 18px; margin-top: 13px; padding: 3px; border: 2px solid #81955d; background: #101f17; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #94b963, #f0c865); transition: width .45s ease-out; }
+    .opportunity-group { margin-top: 20px; }
+    .opportunity-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .opportunity-head span:first-child { color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .opportunity-head strong { color: var(--cream); font-size: 21px; }
+    .pips { display: flex; gap: 6px; margin-top: 7px; }
+    .pip { width: 18px; height: 10px; border: 1px solid #8a9a69; background: #24372a; }
+    .pip.lit { border-color: #ffe294; background: var(--gold); box-shadow: 0 0 8px #eec45d88; }
+    .run-total { margin-top: auto; padding-top: 18px; border-top: 1px solid #78906a55; }
+    .run-total strong { display: block; margin-top: 3px; color: #c8d19e; font-size: 19px; }
+
+    .game-main {
+      min-width: 0;
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 18px 24px 23px;
+    }
+    .game-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 29px; }
+    .game-topline h1 { margin: 0; color: var(--cream); font-size: 16px; letter-spacing: .11em; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .top-run-score { color: var(--muted); font-size: 10px; }
+    .top-run-score strong { color: var(--gold); font-size: 14px; }
+    .relic-row { flex: 0 0 auto; }
+    .relic-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .relic-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .relic-slot {
       position: relative;
       min-width: 0;
-      padding: 8px 6px 7px;
-      color: var(--ink);
-      text-align: center;
-      background: #eadfbd;
-      border: 2px solid #d5c79d;
-      box-shadow: 3px 3px 0 #14251b;
-      cursor: pointer;
-      user-select: none;
-      transition: transform .14s, border-color .14s, box-shadow .14s, background .14s;
+      height: 104px;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px;
+      border: 2px dashed #607550;
+      background: #1b3023;
     }
-    .plant-card:hover { transform: translateY(-4px); }
-    .plant-card.selected { transform: translateY(-11px); border-color: var(--gold); background: #fff0c8; box-shadow: 3px 6px 0 #13231a; }
-    .plant-card.selected::after { content: "SELECTED"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 2px 4px; background: var(--gold); color: var(--ink); font-size: 8px; font-weight: bold; }
-    .plant-card.played-flash { animation: card-out .45s steps(3, end) forwards; }
-    @keyframes card-out { 40% { outline: 4px solid var(--gold); filter: brightness(1.3); } 100% { opacity: .3; transform: translateY(-18px); } }
-    .plant-art { display: block; width: 64px; height: 48px; margin: 1px auto 5px; image-rendering: pixelated; }
-    .card-name { display: block; min-height: 27px; font-size: 11px; font-weight: bold; line-height: 1.2; }
-    .card-family { display: block; color: #58674a; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
-    .card-points { display: block; margin-top: 5px; padding-top: 4px; border-top: 1px solid #b7ad88; color: #796033; font-size: 11px; font-weight: bold; }
-    .hand-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .action-group { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
-    .selection-label { color: var(--muted); font-size: 11px; }
-    .hint { margin: 10px 0 0; color: #aab496; font-size: 10px; }
-
-    /* Relic choice */
-    .choice-wrap { width: min(780px, 100%); padding: 28px; text-align: center; }
-    .choice-wrap h1 { margin: 4px 0 5px; font-size: clamp(28px, 6vw, 44px); color: var(--gold); }
-    .choice-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 22px 0; }
-    .relic-choice, .replace-choice {
-      min-height: 150px;
-      padding: 18px;
-      border: 2px solid var(--moss);
-      background: #1a3326;
+    .relic-slot.empty { opacity: .55; }
+    .slot-index { color: #a7b291; font-size: 10px; }
+    .relic-slot.owned {
+      border-style: solid;
+      border-color: #a89962;
+      background: linear-gradient(145deg, #3c4932, #25382a);
+      box-shadow: 3px 3px 0 #0c1710;
+      cursor: help;
+    }
+    .relic-art { flex: 0 0 auto; width: 47px; height: 47px; image-rendering: pixelated; }
+    .relic-slot-name { display: block; color: var(--gold); font-size: 10px; line-height: 1.15; font-weight: bold; }
+    .relic-short { display: block; margin-top: 5px; color: #ccd1b2; font-size: 9px; line-height: 1.15; }
+    .relic-tooltip {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      width: 215px;
+      padding: 9px 11px;
+      transform: translate(-50%, 4px);
+      opacity: 0;
+      visibility: hidden;
       color: var(--cream);
-      box-shadow: 4px 4px 0 #0d1b13;
+      border: 1px solid #cfb66a;
+      background: #102018;
+      box-shadow: 3px 3px 0 #080f0a;
+      font-size: 10px;
+      line-height: 1.35;
+      transition: opacity .12s, transform .12s, visibility .12s;
+      pointer-events: none;
+    }
+    .relic-slot.owned:hover .relic-tooltip,
+    .relic-slot.owned:focus .relic-tooltip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+    .tabletop {
+      position: relative;
+      isolation: isolate;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 20px 22px 18px;
+      border: 3px solid #0d1d14;
+      background:
+        radial-gradient(ellipse at 50% 42%, #38583b 0, #2b4933 44%, #1b3526 100%);
+      box-shadow: inset 0 0 0 2px #55704a66, inset 0 0 90px #0a1a10aa, 4px 5px 0 #08130d;
+    }
+    .tabletop::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      opacity: .14;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 5px, #08190e 5px 6px),
+        repeating-linear-gradient(90deg, transparent 0 13px, #b8c17a 13px 14px);
+      mask-image: radial-gradient(ellipse, black, transparent 85%);
+    }
+    .tabletop::after {
+      position: absolute;
+      z-index: -1;
+      inset: 12px;
+      content: "";
+      border: 1px solid #a2ad7052;
+      pointer-events: none;
+    }
+    .table-info { position: relative; z-index: 3; display: flex; justify-content: center; align-items: flex-start; min-height: 144px; }
+    .score-stage { width: min(550px, 66%); padding: 5px 15px 12px; text-align: center; }
+    .score-equation { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 25px); }
+    .score-term { min-width: 76px; }
+    .term-label { display: block; color: #c0cba3; font-size: 9px; letter-spacing: .1em; }
+    .term-value { display: block; margin-top: 2px; color: #fff0c8; font-size: clamp(23px, 3vw, 35px); font-weight: bold; line-height: 1.05; }
+    .term-mult { color: #f2bf57; }
+    .term-total { color: #ffdd79; font-size: clamp(29px, 3.8vw, 46px); text-shadow: 3px 3px 0 #172a1d; }
+    .equation-mark { color: #d5d9bb; font-size: 21px; }
+    .equation-mark.times { color: #efc766; }
+    .combo-name { min-height: 17px; margin-top: 9px; color: #f0cd76; font-size: 11px; letter-spacing: .12em; }
+    .preview-detail { min-height: 14px; color: #bdc9a4; font-size: 9px; }
+    .last-result {
+      width: fit-content;
+      max-width: min(580px, 90%);
+      min-height: 28px;
+      margin: 6px auto 0;
+      padding: 5px 9px;
+      color: #e6e5c7;
+      border: 1px solid #93a36b66;
+      background: #14271c8c;
+      font-size: 9px;
+      line-height: 1.35;
+    }
+    .last-result.flash { animation: result-pop .48s steps(3, end); }
+    @keyframes result-pop { 0% { transform: scale(.93); opacity: .45; } 55% { transform: scale(1.06); color: #fff2aa; } 100% { transform: scale(1); opacity: 1; } }
+
+    .pile-rail { position: absolute; z-index: 4; top: 20px; right: 20px; display: flex; gap: 12px; }
+    .pile { width: 78px; color: var(--cream); text-align: center; }
+    .pile-stack { position: relative; width: 64px; height: 77px; margin: 0 auto 6px; }
+    .pile-card-back {
+      position: absolute;
+      inset: 2px 6px 6px 3px;
+      border: 2px solid #dfcf9d;
+      background:
+        repeating-linear-gradient(45deg, #587047 0 4px, #344d37 4px 8px);
+      box-shadow: 2px 2px 0 #14251b;
+    }
+    .pile-card-back:nth-child(2) { transform: translate(4px, -3px); }
+    .pile-card-back:nth-child(3) { transform: translate(8px, -6px); }
+    .pile.discard .pile-card-back { background: repeating-linear-gradient(45deg, #9d5a4f 0 4px, #603d3b 4px 8px); }
+    .pile-count { position: absolute; right: -3px; bottom: -3px; min-width: 25px; padding: 3px 4px; color: var(--ink); background: var(--gold); border: 1px solid #fff0bc; font-weight: bold; font-size: 12px; }
+    .pile-label { display: block; color: #d8d9ba; font-size: 9px; letter-spacing: .08em; }
+
+    .hand-zone { position: relative; z-index: 2; width: 100%; margin-top: auto; }
+    .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 auto 3px; max-width: 920px; }
+    .hand-head h2 { margin: 0; color: #f3e7c9; font-size: 12px; letter-spacing: .12em; }
+    .hand-head span { color: #c6caa7; font-size: 10px; }
+    .card-hand {
+      min-height: 249px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      padding: 27px 15px 15px;
+    }
+    .playing-card {
+      --family: var(--green);
+      position: relative;
+      flex: 0 0 clamp(104px, 10.7vw, 142px);
+      aspect-ratio: .67;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 7px 7px;
+      border: 3px solid #fff4d4;
+      border-radius: 5px;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, #ffffff65, transparent 45%),
+        var(--paper);
+      box-shadow: 3px 4px 0 #09150eaa, inset 0 0 0 2px #c9bd98;
+      cursor: pointer;
+      transform: translateY(0);
+      transition: transform .17s ease, box-shadow .17s ease, border-color .17s ease, filter .17s ease;
+    }
+    .playing-card + .playing-card { margin-left: clamp(-34px, -2.35vw, -20px); }
+    .playing-card:hover { z-index: 11; transform: translateY(-13px); box-shadow: 4px 12px 0 #09150eaa; }
+    .playing-card.selected { z-index: 12; transform: translateY(-25px); border-color: #fff079; box-shadow: 0 0 0 3px #efc766, 4px 12px 0 #09150eaa; }
+    .playing-card.scoring { z-index: 13; animation: card-score .46s steps(3, end); }
+    @keyframes card-score { 20% { transform: translateY(-32px); filter: brightness(1.2); } 65% { outline: 4px solid #ffe278; } 100% { transform: translateY(-10px); opacity: .45; } }
+    .family-bloom { --family: var(--pink); }
+    .family-leaf { --family: var(--green); }
+    .family-root { --family: var(--brown); }
+    .family-fungus { --family: var(--red); }
+    .card-topline { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; }
+    .card-rank { color: #253528; font-size: 21px; line-height: 1; font-weight: 900; }
+    .card-family-mini { padding: 3px 4px; color: #fff9e8; background: var(--family); font-size: 8px; font-weight: bold; letter-spacing: .05em; }
+    .plant-art { display: block; width: min(82px, 84%); height: auto; aspect-ratio: 1 / .95; margin: auto; border: 1px solid #7c8060; image-rendering: pixelated; }
+    .card-plant-name { min-height: 14px; width: 100%; color: #65704f; text-align: center; font-size: 8px; letter-spacing: .07em; text-transform: uppercase; }
+    .card-family-name { width: 100%; padding-top: 4px; border-top: 2px solid var(--family); color: #27372a; text-align: center; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+    .card-relic-mark { position: absolute; right: 5px; top: 37px; color: #977328; font-size: 8px; font-weight: bold; }
+    .card-rank-bottom { position: absolute; right: 7px; bottom: 23px; transform: rotate(180deg); color: #29372a; font-size: 14px; font-weight: bold; }
+    .actions {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 0 5px;
+    }
+    #play-button { min-width: 150px; font-size: 14px; }
+    #discard-button { min-width: 110px; }
+    .selected-count { min-width: 68px; color: #d3d5b5; font-size: 11px; text-align: center; }
+    .selected-count strong { color: var(--gold); font-size: 15px; }
+
+    /* Reward and ending screens */
+    .reward-wrap, .end-wrap {
+      width: min(790px, 100%);
+      padding: 27px;
+      border: 3px solid #647c4d;
+      background: linear-gradient(150deg, #294a34, #172b20 82%);
+      box-shadow: 7px 7px 0 #09140d;
+      text-align: center;
+    }
+    .reward-wrap h1, .end-wrap h1 { margin: 5px 0 9px; color: var(--gold); font-size: clamp(30px, 6vw, 48px); line-height: 1; }
+    .reward-summary { margin: 0 auto 18px; color: #d0d5b8; font-size: 12px; }
+    .relic-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 20px 0; }
+    .relic-choice {
+      min-height: 185px;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      border: 2px solid #b49b5c;
+      color: var(--cream);
+      background:
+        linear-gradient(135deg, #ffffff12, transparent 45%),
+        #203b2a;
+      box-shadow: 4px 5px 0 #0a160e;
       text-align: left;
       cursor: pointer;
-      transition: transform .12s, border-color .12s;
+      transition: transform .14s, border-color .14s, filter .14s;
     }
-    .relic-choice:hover, .replace-choice:hover { transform: translateY(-3px); border-color: var(--gold); }
-    .relic-choice strong, .replace-choice strong { display: block; color: var(--gold); font-size: 15px; margin-bottom: 9px; }
-    .relic-choice span, .replace-choice span { color: var(--muted); font-size: 11px; }
-    .replace-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
-    .replace-choice { min-height: 110px; }
+    .relic-choice:hover { transform: translateY(-4px); border-color: #fff08a; filter: brightness(1.1); }
+    .relic-choice canvas { width: 76px; height: 76px; image-rendering: pixelated; }
+    .relic-choice strong { display: block; margin-bottom: 8px; color: var(--gold); font-size: 14px; }
+    .relic-choice span { display: block; color: #d0d6b7; font-size: 11px; line-height: 1.4; }
+    .end-wrap { width: min(650px, 100%); padding: 35px 25px; }
+    .end-score { margin: 16px 0; color: var(--cream); font-size: 17px; }
+    .end-score strong { color: var(--gold); font-size: 28px; }
+    .end-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 15px 0 22px; }
+    .end-relic-chip { padding: 7px 9px; border: 1px solid #8e8952; background: #1b3325; color: #e3cb76; font-size: 10px; }
+
+    dialog {
+      width: min(640px, calc(100% - 24px));
+      max-height: min(80vh, 700px);
+      padding: 22px;
+      color: var(--cream);
+      border: 3px solid #85945e;
+      background: #182d21;
+      box-shadow: 8px 8px 0 #09140d;
+    }
+    dialog::backdrop { background: #07120dbd; }
+    .guide-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .guide-head h2 { margin: 0; color: var(--gold); font-size: 20px; }
+    .guide-grid { display: grid; gap: 4px; }
+    .guide-row { display: grid; grid-template-columns: 1.3fr 1.6fr auto auto; gap: 10px; align-items: center; padding: 7px 5px; border-bottom: 1px solid #60734d55; color: #d7ddc0; font-size: 10px; }
+    .guide-row strong { color: var(--cream); font-size: 10px; }
+    .guide-row b { color: var(--gold); white-space: nowrap; }
 
     @media (max-width: 900px) {
-      .card-hand { grid-template-columns: repeat(4, minmax(82px, 1fr)); }
-      .info-grid { grid-template-columns: 1fr 1fr; }
-      .info-panel:last-child { grid-column: 1 / -1; min-height: auto; }
+      .game-layout { grid-template-columns: 1fr; }
+      .clearing-sidebar {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(130px, .75fr) minmax(190px, 1.25fr) minmax(175px, 1fr);
+        align-items: center;
+        gap: 14px;
+        padding: 12px 18px;
+        border-right: 0;
+        border-bottom: 3px solid #0b1911;
+      }
+      .sidebar-brand { margin: 0; font-size: 16px; }
+      .sidebar-round { min-width: 0; }
+      .clearing-number { margin: 0 0 4px; }
+      .boss-badge { margin: 0 0 4px; padding: 3px 5px; }
+      .clearing-name { min-height: 0; margin: 0; font-size: 16px; }
+      .score-panel { padding: 0; border: 0; }
+      .score-current { display: inline-block; font-size: 28px; }
+      .score-target { display: inline-flex; margin: 0 0 0 7px; }
+      .score-target strong { font-size: 16px; }
+      .progress-track { height: 13px; margin-top: 5px; }
+      .opportunities { display: flex; justify-content: space-around; gap: 12px; }
+      .opportunity-group { margin: 0; }
+      .opportunity-head strong { font-size: 16px; }
+      .pip { width: 13px; height: 8px; }
+      .run-total { display: none; }
+      .game-main { height: auto; min-height: calc(100vh - 106px); }
+      .tabletop { min-height: 590px; }
+      .card-hand { min-height: 229px; }
     }
-    @media (max-width: 560px) {
-      .shell { width: min(100% - 20px, 460px); padding-top: 13px; }
-      .topbar { align-items: flex-start; }
-      .brand { font-size: 18px; }
-      .round-label { font-size: 11px; }
-      .scoreboard { grid-template-columns: 1fr 1fr; gap: 10px 4px; }
-      .stat:nth-child(3) { border-left: 0; }
-      .info-grid { grid-template-columns: 1fr; }
-      .info-panel:last-child { grid-column: auto; }
-      .card-hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-      .plant-card { padding: 7px 3px; }
-      .plant-art { width: 52px; height: 39px; }
-      .card-name { font-size: 10px; }
-      .hand-footer { align-items: flex-start; }
-      .action-group { width: 100%; }
-      .action-group button { flex: 1; }
-      .choice-wrap { padding: 20px 12px; }
-      .choice-cards { gap: 8px; }
-      .relic-choice { padding: 12px; }
-      .replace-grid { grid-template-columns: 1fr; }
-      .replace-choice { min-height: 80px; }
+    @media (max-width: 620px) {
+      .clearing-sidebar {
+        grid-template-columns: 1fr 1.35fr;
+        gap: 8px 12px;
+        padding: 10px 12px;
+      }
+      .sidebar-brand { grid-column: 1 / 2; }
+      .sidebar-round { grid-column: 2 / 3; grid-row: 1 / 3; text-align: right; }
+      .clearing-number { justify-content: flex-end; gap: 8px; }
+      .boss-badge { margin-left: auto; }
+      .clearing-name { text-align: right; font-size: 14px; }
+      .score-panel { grid-column: 1 / -1; }
+      .opportunities { grid-column: 1 / -1; justify-content: space-between; }
+      .game-main { gap: 9px; min-height: calc(100vh - 185px); padding: 11px 8px 14px; }
+      .game-topline h1 { font-size: 13px; }
+      .top-run-score { display: none; }
+      .pixel-button.subtle { min-height: 34px; padding: 5px 7px; }
+      .relic-row-head { margin-bottom: 5px; }
+      .relic-slots { gap: 4px; }
+      .relic-slot { height: 78px; justify-content: center; padding: 5px 2px; }
+      .relic-slot.empty { font-size: 9px; }
+      .slot-index { font-size: 9px; }
+      .relic-slot.owned { flex-direction: column; gap: 1px; }
+      .relic-art { width: 35px; height: 35px; }
+      .relic-slot-name { font-size: 7px; text-align: center; }
+      .relic-short { display: none; }
+      .relic-tooltip { left: auto; right: 0; transform: translate(0, 4px); }
+      .relic-slot.owned:hover .relic-tooltip, .relic-slot.owned:focus .relic-tooltip { transform: translate(0, 0); }
+      .tabletop { min-height: 490px; padding: 13px 6px 12px; }
+      .table-info { min-height: 130px; }
+      .score-stage { width: 75%; padding: 4px 0; }
+      .score-term { min-width: 48px; }
+      .term-label { font-size: 7px; letter-spacing: .03em; }
+      .term-value { font-size: 22px; }
+      .term-total { font-size: 28px; }
+      .equation-mark { font-size: 16px; }
+      .score-equation { gap: 5px; }
+      .combo-name { margin-top: 6px; font-size: 9px; }
+      .preview-detail { font-size: 7px; }
+      .last-result { max-width: 94%; font-size: 8px; }
+      .pile-rail { top: 8px; right: 6px; gap: 4px; }
+      .pile { width: 46px; }
+      .pile-stack { width: 36px; height: 46px; margin-bottom: 2px; }
+      .pile-card-back { inset: 2px 4px 4px 2px; }
+      .pile-count { min-width: 18px; padding: 2px; font-size: 9px; }
+      .pile-label { font-size: 7px; letter-spacing: 0; }
+      .hand-head { padding: 0 5px; }
+      .hand-head h2 { font-size: 10px; }
+      .hand-head span { font-size: 8px; }
+      .card-hand {
+        min-height: 170px;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: visible;
+        padding: 26px 8px 10px;
+        scrollbar-color: #82945d #1c3325;
+        scrollbar-width: thin;
+      }
+      .playing-card { flex-basis: clamp(58px, 18vw, 92px); padding: 5px 4px 4px; border-width: 2px; }
+      .playing-card + .playing-card { margin-left: clamp(-27px, -6.8vw, -19px); }
+      .playing-card:hover { transform: translateY(-9px); }
+      .playing-card.selected { transform: translateY(-17px); }
+      .card-rank { font-size: 15px; }
+      .card-family-mini { padding: 2px; font-size: 5px; }
+      .plant-art { width: 80%; }
+      .card-plant-name { min-height: 9px; font-size: 6px; }
+      .card-family-name { padding-top: 2px; font-size: 7px; }
+      .card-rank-bottom { right: 4px; bottom: 17px; font-size: 10px; }
+      .card-relic-mark { right: 3px; top: 26px; font-size: 6px; }
+      .actions { gap: 6px; }
+      .actions .pixel-button { min-height: 40px; padding: 7px 8px; font-size: 10px; }
+      #play-button { min-width: 125px; }
+      #discard-button { min-width: 90px; }
+      .selected-count { min-width: 52px; font-size: 9px; }
+      .selected-count strong { font-size: 12px; }
+      .relic-choices { grid-template-columns: 1fr; }
+      .reward-wrap { padding: 20px 12px; }
+      .relic-choice { min-height: 135px; grid-template-columns: 65px 1fr; padding: 10px; }
+      .relic-choice canvas { width: 58px; height: 58px; }
+      .guide-row { grid-template-columns: 1fr auto auto; gap: 5px; }
+      .guide-row span:nth-child(2) { display: none; }
     }
   </style>
 </head>
 <body>
   <main id="title-screen" class="screen centered active">
-    <section class="title-card">
-      <div class="title-content">
-        <p class="eyebrow">A little grove of chance</p>
-        <h1 class="title-mark">WILD<br>GROVE</h1>
-        <p class="title-sub">GROW A FOREST. FIND YOUR RHYTHM.</p>
-        <div class="forest-art" aria-hidden="true">
-          <span class="pine"></span><span class="pine"></span><span class="pine"></span><span class="pine"></span>
-        </div>
-        <div class="records">
-          <div class="record"><span class="small">BEST RUN</span><strong id="best-score">0</strong></div>
-          <div class="record"><span class="small">FURTHEST ROUND</span><strong id="best-round">0 / 5</strong></div>
-        </div>
-        <button id="start-button" type="button">START GAME</button>
+    <section class="title-scene">
+      <p class="kicker">A pocket-sized forest card roguelike</p>
+      <h1 class="title-logo">WILD<br>GROVE</h1>
+      <p class="title-line">36 wild plants. Six clearings. One living hand.</p>
+      <svg class="forest-scene" viewBox="0 0 600 190" role="img" aria-label="Pixel-art forest with pines, flowers, and mushrooms" shape-rendering="crispEdges">
+        <rect width="600" height="190" fill="#172f22"/>
+        <rect y="145" width="600" height="45" fill="#263e29"/>
+        <path d="M0 143h600v8H0zM0 165h600v4H0z" fill="#435b35"/>
+        <g fill="#315438">
+          <path d="M30 146 76 43l46 103zM105 146 145 61l40 85zM420 146 466 38l48 108zM500 146l39-85 40 85z"/>
+        </g>
+        <g fill="#597747">
+          <path d="M58 93 76 43l21 50zM128 99l17-38 19 38zM444 91l22-53 24 53zM521 98l18-37 18 37z"/>
+        </g>
+        <g fill="#72523a">
+          <path d="M70 111h12v35H70zM139 117h11v29h-11zM460 111h13v35h-13zM534 117h11v29h-11z"/>
+        </g>
+        <g transform="translate(225 45)" shape-rendering="crispEdges">
+          <path d="M72 85h12v40H72z" fill="#74563a"/>
+          <path d="M29 79h98L113 50h-70z" fill="#4a754c"/>
+          <path d="M42 54h72L101 26H55z" fill="#5f8b50"/>
+          <path d="M55 30h46L78 3z" fill="#86a853"/>
+          <path d="M20 124h107v9H20z" fill="#31452d"/>
+        </g>
+        <g transform="translate(170 120)">
+          <path d="M15 38V12h4v26z" fill="#6b8c4b"/>
+          <path d="M9 17h15v4H9zM7 10h5v5H7zM20 8h5v5h-5z" fill="#e58b91"/>
+          <path d="M11 12h11v5H11z" fill="#f3cf64"/>
+        </g>
+        <g transform="translate(370 122)">
+          <path d="M15 36h11V19H15z" fill="#e4d7b5"/>
+          <path d="M7 20h27v-8H7zM12 12h17V6H12z" fill="#bd5f52"/>
+          <path d="M13 14h4v3h-4zM25 12h4v3h-4z" fill="#f5e5c3"/>
+        </g>
+        <path d="M0 177h600v13H0z" fill="#17291c"/>
+        <path d="M185 174h8v3h-8zM205 181h8v3h-8zM393 176h8v3h-8zM418 182h8v3h-8zM292 172h8v3h-8z" fill="#a0a85e"/>
+      </svg>
+      <div class="title-records">
+        <div class="title-record"><span>BEST RUN</span><strong id="best-score">0 GP</strong></div>
+        <div class="title-record"><span>FURTHEST CLEARING</span><strong id="best-clearing">0 / 6</strong></div>
       </div>
+      <button id="start-button" class="pixel-button" type="button">START RUN</button>
     </section>
   </main>
 
   <main id="game-screen" class="screen">
-    <div class="shell">
-      <header class="topbar">
-        <h1 class="brand"><span>WILD</span>GROVE</h1>
-        <div class="round-label"><span class="eyebrow">Current clearing</span><br><strong id="round-name">Seedling</strong></div>
-      </header>
-
-      <section class="scoreboard panel" aria-label="Round score and opportunities">
-        <div class="stat"><span class="stat-label">Round growth</span><strong id="round-score" class="stat-value">0</strong><div class="score-track"><div id="score-fill" class="score-fill"></div></div></div>
-        <div class="stat"><span class="stat-label">Required</span><strong id="target-score" class="stat-value target">110</strong></div>
-        <div class="stat"><span class="stat-label">Run growth</span><strong id="run-score" class="stat-value">0</strong></div>
-        <div class="stat"><span class="stat-label">Opportunities</span><strong id="hands-left" class="stat-value compact">3 hands</strong><strong id="discards-left" class="stat-value compact">2 discards</strong></div>
-      </section>
-
-      <section class="info-grid">
-        <div class="info-panel panel">
-          <h2 class="section-title">Nature Relics</h2>
-          <div id="relic-list" class="relic-list"></div>
+    <div class="game-layout">
+      <aside class="clearing-sidebar" aria-label="Clearing progress">
+        <h1 class="sidebar-brand"><span>WILD</span>GROVE</h1>
+        <div class="sidebar-round">
+          <div class="clearing-number"><span>Clearing</span><strong id="clearing-count" class="round-fraction">01 / 06</strong></div>
+          <span id="boss-badge" class="boss-badge">BOSS CLEARING</span>
+          <h2 id="clearing-name" class="clearing-name">Sunlit Meadow</h2>
         </div>
-        <div class="info-panel panel">
-          <h2 class="section-title">Growth patterns</h2>
-          <ul class="combo-list">
-            <li><b>WILD GROVE</b><span>+24 · ×2</span></li>
-            <li><b>SYMBIOSIS</b><span>+16 · ×1.7</span></li>
-            <li><b>FLOWERBED</b><span>+12 · ×1.5</span></li>
-            <li><b>CANOPY</b><span>+10 · ×1.4</span></li>
-            <li><b>TWIN SPROUT</b><span>+6 · ×1.25</span></li>
-            <li><b>SIMPLE GROWTH</b><span>+0 · ×1</span></li>
-          </ul>
-        </div>
-        <div class="info-panel panel">
-          <h2 class="section-title">Latest growth</h2>
-          <div id="latest-result" class="result-box" aria-live="polite">
-            <strong>Choose your seedlings</strong>
-            <p>Select 1–5 plants, then play a hand. Patterns use their highest-priority match only.</p>
+        <div class="score-panel">
+          <span class="score-label">Growth points</span>
+          <strong id="clearing-score" class="score-current">0</strong>
+          <div class="score-target"><strong id="target-score">140</strong><span>needed to clear</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Clearing score progress" aria-valuemin="0" aria-valuemax="140" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
           </div>
         </div>
-      </section>
-
-      <section class="hand-panel panel">
-        <div class="hand-heading">
-          <h2 class="section-title" style="margin:0">Your hand</h2>
-          <span id="deck-count" class="small">8 cards in hand · 22 to draw</span>
-        </div>
-        <div id="card-hand" class="card-hand" aria-label="Your plant cards"></div>
-        <div class="hand-footer">
-          <span id="selection-label" class="selection-label">0 / 5 selected</span>
-          <div class="action-group">
-            <button id="play-button" type="button" disabled>PLAY HAND</button>
-            <button id="discard-button" type="button" class="secondary" disabled>DISCARD</button>
+        <div class="opportunities">
+          <div class="opportunity-group">
+            <div class="opportunity-head"><span>Hands left</span><strong id="hands-left">4</strong></div>
+            <div id="hands-pips" class="pips" aria-hidden="true"></div>
+          </div>
+          <div class="opportunity-group">
+            <div class="opportunity-head"><span>Discards left</span><strong id="discards-left">3</strong></div>
+            <div id="discards-pips" class="pips" aria-hidden="true"></div>
           </div>
         </div>
-        <p class="hint">A played or discarded plant leaves this round's deck for good. Replacements come from the remaining grove.</p>
+        <div class="run-total"><span class="score-label">Run growth</span><strong id="run-score">0 GP</strong></div>
+      </aside>
+
+      <section class="game-main" aria-label="Card table">
+        <header class="game-topline">
+          <h1>THE LIVING TABLE</h1>
+          <div class="top-actions">
+            <span class="top-run-score">RUN <strong id="top-run-score">0</strong> GP</span>
+            <button id="guide-button" class="pixel-button subtle" type="button">HAND GUIDE</button>
+          </div>
+        </header>
+
+        <section class="relic-row" aria-label="Nature relics">
+          <div class="relic-row-head">
+            <h2 class="screen-heading">Your relics</h2>
+            <span id="relic-count" class="mono-muted">0 / 5</span>
+          </div>
+          <div id="relic-slots" class="relic-slots"></div>
+        </section>
+
+        <section class="tabletop" aria-label="Forest card table">
+          <div class="table-info">
+            <div class="score-stage">
+              <div class="score-equation" aria-label="Scoring preview">
+                <div class="score-term"><span class="term-label">CHIPS</span><strong id="preview-chips" class="term-value">0</strong></div>
+                <span class="equation-mark times">×</span>
+                <div class="score-term"><span class="term-label">MULT</span><strong id="preview-mult" class="term-value term-mult">1.0</strong></div>
+                <span class="equation-mark">=</span>
+                <div class="score-term"><span class="term-label">TOTAL</span><strong id="preview-total" class="term-value term-total">0</strong></div>
+              </div>
+              <div id="combo-preview" class="combo-name">SELECT PLANTS</div>
+              <div id="preview-detail" class="preview-detail">Choose cards to shape a hand.</div>
+              <div id="last-result" class="last-result" aria-live="polite">The grove is waiting for its next pattern.</div>
+            </div>
+          </div>
+
+          <div class="pile-rail" aria-label="Card piles">
+            <div class="pile draw">
+              <div class="pile-stack" aria-hidden="true"><span class="pile-card-back"></span><span class="pile-card-back"></span><span class="pile-card-back"></span><strong id="draw-count" class="pile-count">28</strong></div>
+              <span class="pile-label">DRAW PILE</span>
+            </div>
+            <div class="pile discard">
+              <div class="pile-stack" aria-hidden="true"><span class="pile-card-back"></span><span class="pile-card-back"></span><span class="pile-card-back"></span><strong id="discard-count" class="pile-count">0</strong></div>
+              <span class="pile-label">DISCARD</span>
+            </div>
+          </div>
+
+          <div class="hand-zone">
+            <div class="hand-head"><h2>YOUR HAND</h2><span id="hand-count">8 PLANTS</span></div>
+            <div id="card-hand" class="card-hand" aria-label="Cards in hand"></div>
+            <div class="actions">
+              <button id="play-button" class="pixel-button" type="button" disabled>PLAY HAND</button>
+              <button id="discard-button" class="pixel-button secondary" type="button" disabled>DISCARD</button>
+              <span id="selected-count" class="selected-count"><strong>0</strong> / 5</span>
+              <button id="sort-rank-button" class="pixel-button subtle" type="button">SORT BY RANK</button>
+              <button id="sort-family-button" class="pixel-button subtle" type="button">SORT BY FAMILY</button>
+            </div>
+          </div>
+        </section>
       </section>
     </div>
   </main>
 
-  <main id="relic-screen" class="screen centered">
-    <section class="choice-wrap panel">
-      <p class="eyebrow" id="relic-round-caption">Clearing restored</p>
-      <h1 id="relic-screen-title">Choose a Nature Relic</h1>
-      <p id="relic-prompt" class="small">Keep one close; its gift lasts for the rest of this run.</p>
-      <div id="relic-choice-area"></div>
+  <main id="reward-screen" class="screen centered">
+    <section class="reward-wrap">
+      <p id="reward-kicker" class="kicker">Clearing restored</p>
+      <h1 id="reward-title">A new relic takes root</h1>
+      <p id="reward-summary" class="reward-summary"></p>
+      <p class="mono-muted">Choose one relic for the rest of this run.</p>
+      <div id="relic-choices" class="relic-choices"></div>
     </section>
   </main>
 
   <main id="end-screen" class="screen centered">
-    <section class="message-card panel">
-      <p id="end-eyebrow" class="eyebrow"></p>
-      <h1 id="end-title"></h1>
-      <div id="end-details"></div>
-      <button id="restart-button" type="button">RESTART</button>
+    <section class="end-wrap">
+      <p id="end-kicker" class="kicker"></p>
+      <h1 id="end-title">The grove remembers</h1>
+      <p id="end-summary" class="reward-summary"></p>
+      <p class="end-score">Run growth<br><strong id="end-run-score">0 GP</strong></p>
+      <p id="end-best-clearing" class="mono-muted"></p>
+      <div id="end-relics" class="end-relics"></div>
+      <button id="restart-button" class="pixel-button" type="button">RESTART RUN</button>
     </section>
   </main>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title">Hand guide</h2>
+      <button id="close-guide-button" class="pixel-button subtle" type="button">CLOSE</button>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-row"><strong>WILD GROVE</strong><span>5 consecutive, same family</span><b>100</b><b>×8</b></div>
+      <div class="guide-row"><strong>ANCIENT CANOPY</strong><span>4+ of one rank</span><b>60</b><b>×7</b></div>
+      <div class="guide-row"><strong>GREENHOUSE</strong><span>3 of one rank + 2 of another</span><b>40</b><b>×4</b></div>
+      <div class="guide-row"><strong>FLOWERBED</strong><span>Exactly 5 same family</span><b>35</b><b>×4</b></div>
+      <div class="guide-row"><strong>VINE RUN</strong><span>Exactly 5 consecutive ranks</span><b>30</b><b>×4</b></div>
+      <div class="guide-row"><strong>THREE BUDS</strong><span>3+ of one rank</span><b>30</b><b>×3</b></div>
+      <div class="guide-row"><strong>TWIN ROOTS</strong><span>Two different pairs</span><b>20</b><b>×2</b></div>
+      <div class="guide-row"><strong>ROOT PAIR</strong><span>At least one pair</span><b>10</b><b>×2</b></div>
+      <div class="guide-row"><strong>LONE SPROUT</strong><span>No matching pattern</span><b>5</b><b>×1</b></div>
+    </div>
+    <p class="mono-muted">Final score = (base chips + rank chips + relic chips) × final multiplier. Fractions round down.</p>
+  </dialog>
 
   <script>
     "use strict";
 
-    const PLANTS = [
-      { name: "Daisy", family: "Bloom", points: 3, id: "daisy" },
-      { name: "Sunflower", family: "Bloom", points: 4, id: "sunflower" },
-      { name: "Fern", family: "Leaf", points: 2, id: "fern" },
-      { name: "Moss", family: "Leaf", points: 1, id: "moss" },
-      { name: "Oak", family: "Tree", points: 5, id: "oak" },
-      { name: "Mushroom", family: "Fungus", points: 2, id: "mushroom" }
+    const FAMILIES = [
+      { id: "bloom", name: "Bloom", short: "BLOOM", color: "#db888f", plant: "Blossom" },
+      { id: "leaf", name: "Leaf", short: "LEAF", color: "#7ea966", plant: "Fern" },
+      { id: "root", name: "Root", short: "ROOT", color: "#a77a4e", plant: "Oak" },
+      { id: "fungus", name: "Fungus", short: "FUNGUS", color: "#bd6259", plant: "Toadstool" }
     ];
 
-    const ROUNDS = [
-      { name: "Seedling", target: 110 },
-      { name: "Wildflower Field", target: 150 },
-      { name: "Mushroom Hollow", target: 190 },
-      { name: "Ancient Forest", target: 230 },
-      { name: "Heart of the Grove", target: 270 }
+    const CLEARINGS = [
+      { name: "Sunlit Meadow", target: 140 },
+      { name: "Fern Hollow", target: 230 },
+      { name: "Thornkeeper's Thicket", target: 360, boss: true },
+      { name: "Mushroom Glade", target: 520 },
+      { name: "Rainroot Canopy", target: 720 },
+      { name: "Heartroot Sanctum", target: 960, boss: true }
     ];
 
     const RELICS = [
-      { id: "sun_charm", name: "SUN CHARM", description: "All Bloom cards receive +2 Growth Points.", family: "Bloom" },
-      { id: "rain_jar", name: "RAIN JAR", description: "All Leaf cards receive +2 Growth Points.", family: "Leaf" },
-      { id: "ancient_acorn", name: "ANCIENT ACORN", description: "All Tree cards receive +2 Growth Points.", family: "Tree" },
-      { id: "spore_crown", name: "SPORE CROWN", description: "All Fungus cards receive +2 Growth Points.", family: "Fungus" },
-      { id: "bee_pendant", name: "BEE PENDANT", description: "Wild Grove's multiplier increases from ×2.0 to ×2.5." }
+      { id: "sunstone", name: "SUNSTONE", description: "Every Bloom card played receives +3 additional chips.", short: "+3 Bloom chips", family: "bloom", art: "sunstone" },
+      { id: "rain_jar", name: "RAIN JAR", description: "Every Leaf card played receives +3 additional chips.", short: "+3 Leaf chips", family: "leaf", art: "rain_jar" },
+      { id: "root_crown", name: "ROOT CROWN", description: "Every Root card played receives +3 additional chips.", short: "+3 Root chips", family: "root", art: "root_crown" },
+      { id: "spore_lantern", name: "SPORE LANTERN", description: "Every Fungus card played receives +3 additional chips.", short: "+3 Fungus chips", family: "fungus", art: "spore_lantern" },
+      { id: "amber_resin", name: "AMBER RESIN", description: "Playing exactly five cards adds +1 multiplier.", short: "5 cards: +1 mult", art: "amber_resin" },
+      { id: "mycelium_knot", name: "MYCELIUM KNOT", description: "A hand with at least three different families adds +0.5 multiplier.", short: "3 families: +0.5", art: "mycelium_knot" },
+      { id: "fossil_seed", name: "FOSSIL SEED", description: "Vine Run and Wild Grove combinations receive +20 bonus chips.", short: "+20 Run / Grove", art: "fossil_seed" },
+      { id: "glass_dewdrop", name: "GLASS DEWDROP", description: "Flowerbed combinations receive +0.5 multiplier.", short: "Flowerbed: +0.5", art: "glass_dewdrop" }
     ];
+
+    const COMBINATIONS = {
+      wild: { name: "WILD GROVE", baseChips: 100, baseMult: 8 },
+      canopy: { name: "ANCIENT CANOPY", baseChips: 60, baseMult: 7 },
+      greenhouse: { name: "GREENHOUSE", baseChips: 40, baseMult: 4 },
+      flowerbed: { name: "FLOWERBED", baseChips: 35, baseMult: 4 },
+      vine: { name: "VINE RUN", baseChips: 30, baseMult: 4 },
+      three: { name: "THREE BUDS", baseChips: 30, baseMult: 3 },
+      twin: { name: "TWIN ROOTS", baseChips: 20, baseMult: 2 },
+      pair: { name: "ROOT PAIR", baseChips: 10, baseMult: 2 },
+      lone: { name: "LONE SPROUT", baseChips: 5, baseMult: 1 }
+    };
 
     const state = {
       screen: "title",
-      roundIndex: 0,
-      roundScore: 0,
+      clearingIndex: 0,
+      clearingScore: 0,
       runScore: 0,
-      handsLeft: 3,
-      discardsLeft: 2,
+      maxClearingReached: 0,
+      handsLeft: 4,
+      discardsLeft: 3,
       drawPile: [],
+      discardPile: [],
       hand: [],
       selectedIds: new Set(),
+      flashIds: new Set(),
       relics: [],
-      busy: false,
-      pendingRelic: null,
-      pendingChoices: [],
-      maxRoundReached: 0
+      relicChoices: [],
+      busy: false
     };
 
     const $ = (id) => document.getElementById(id);
-    const screens = ["title-screen", "game-screen", "relic-screen", "end-screen"];
+    const SCREEN_IDS = ["title-screen", "game-screen", "reward-screen", "end-screen"];
+    const FAMILY_ORDER = new Map(FAMILIES.map((family, index) => [family.id, index]));
 
     function showScreen(name) {
       state.screen = name;
-      screens.forEach((id) => $(id).classList.toggle("active", id === `${name}-screen`));
+      SCREEN_IDS.forEach((id) => $(id).classList.toggle("active", id === `${name}-screen`));
     }
 
     function createDeck() {
-      const deck = [];
-      PLANTS.forEach((plant) => {
-        for (let copy = 0; copy < 5; copy += 1) {
-          deck.push({ ...plant, cardId: `${plant.id}-${copy}-${Math.random().toString(36).slice(2, 8)}` });
-        }
-      });
-      return deck;
+      return FAMILIES.flatMap((family) =>
+        Array.from({ length: 9 }, (_, index) => ({
+          id: `${family.id}-${index + 1}`,
+          family: family.id,
+          rank: index + 1
+        }))
+      );
     }
 
-    function shuffleDeck(deck) {
-      for (let i = deck.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+    function shuffleDeck(cards) {
+      for (let index = cards.length - 1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [cards[index], cards[other]] = [cards[other], cards[index]];
       }
-      return deck;
+      return cards;
     }
 
     function drawCards(amount) {
       const drawn = [];
-      while (drawn.length < amount && state.drawPile.length > 0) drawn.push(state.drawPile.pop());
+      while (drawn.length < amount) {
+        if (state.drawPile.length === 0) {
+          if (state.discardPile.length === 0) break;
+          state.drawPile = shuffleDeck(state.discardPile);
+          state.discardPile = [];
+        }
+        drawn.push(state.drawPile.pop());
+      }
       return drawn;
     }
 
-    function startRound(roundIndex) {
-      state.roundIndex = roundIndex;
-      state.roundScore = 0;
-      state.handsLeft = 3;
-      state.discardsLeft = 2;
+    function startClearing(index) {
+      state.clearingIndex = index;
+      state.clearingScore = 0;
+      state.handsLeft = index === 5 ? 3 : 4;
+      state.discardsLeft = index === 2 || index === 5 ? 2 : 3;
       state.drawPile = shuffleDeck(createDeck());
+      state.discardPile = [];
       state.hand = drawCards(8);
       state.selectedIds.clear();
+      state.flashIds.clear();
       state.busy = false;
-      state.maxRoundReached = Math.max(state.maxRoundReached, roundIndex + 1);
-      $("latest-result").innerHTML = `<strong>New clearing</strong><p>Gather plants into a scoring pattern. Your relics are already at work.</p>`;
+      state.maxClearingReached = Math.max(state.maxClearingReached, index + 1);
+      $("last-result").textContent = "The grove is waiting for its next pattern.";
       showScreen("game");
       renderGame();
     }
 
-    function restartGame() {
-      state.roundIndex = 0;
-      state.roundScore = 0;
+    function restartRun() {
+      state.clearingIndex = 0;
+      state.clearingScore = 0;
       state.runScore = 0;
-      state.handsLeft = 3;
-      state.discardsLeft = 2;
+      state.maxClearingReached = 0;
+      state.handsLeft = 4;
+      state.discardsLeft = 3;
       state.drawPile = [];
+      state.discardPile = [];
       state.hand = [];
       state.selectedIds = new Set();
+      state.flashIds = new Set();
       state.relics = [];
+      state.relicChoices = [];
       state.busy = false;
-      state.pendingRelic = null;
-      state.pendingChoices = [];
-      state.maxRoundReached = 0;
-      startRound(0);
+      startClearing(0);
     }
 
     function selectCard(cardId) {
@@ -427,280 +855,446 @@
         state.selectedIds.add(cardId);
       }
       renderHand();
-    }
-
-    function getEffectivePoints(card) {
-      const familyRelic = state.relics.find((relic) => relic.family === card.family);
-      return card.points + (familyRelic ? 2 : 0);
+      renderScorePreview();
     }
 
     function evaluateCombination(cards) {
-      const families = new Set(cards.map((card) => card.family));
-      const trees = cards.filter((card) => card.family === "Tree").length;
-      const blooms = cards.filter((card) => card.family === "Bloom").length;
-      const speciesCounts = new Map();
-      cards.forEach((card) => speciesCounts.set(card.id, (speciesCounts.get(card.id) || 0) + 1));
+      const rankCounts = new Map();
+      const families = new Set();
+      cards.forEach((card) => {
+        rankCounts.set(card.rank, (rankCounts.get(card.rank) || 0) + 1);
+        families.add(card.family);
+      });
+      const counts = [...rankCounts.values()].sort((a, b) => b - a);
+      const sameFamilyFive = cards.length === 5 && families.size === 1;
+      const ranks = cards.map((card) => card.rank).sort((a, b) => a - b);
+      const straightFive = cards.length === 5 && new Set(ranks).size === 5 &&
+        ranks.every((rank, index) => index === 0 || rank === ranks[index - 1] + 1);
 
-      if (["Bloom", "Leaf", "Tree", "Fungus"].every((family) => families.has(family))) {
-        return { name: "WILD GROVE", bonus: 24, multiplier: state.relics.some((relic) => relic.id === "bee_pendant") ? 2.5 : 2 };
-      }
-      if (families.has("Tree") && families.has("Fungus")) return { name: "SYMBIOSIS", bonus: 16, multiplier: 1.7 };
-      if (blooms >= 3) return { name: "FLOWERBED", bonus: 12, multiplier: 1.5 };
-      if (trees >= 2) return { name: "CANOPY", bonus: 10, multiplier: 1.4 };
-      if ([...speciesCounts.values()].some((count) => count >= 2)) return { name: "TWIN SPROUT", bonus: 6, multiplier: 1.25 };
-      return { name: "SIMPLE GROWTH", bonus: 0, multiplier: 1 };
+      if (straightFive && sameFamilyFive) return COMBINATIONS.wild;
+      if (counts[0] >= 4) return COMBINATIONS.canopy;
+      if (cards.length === 5 && counts.length === 2 && counts[0] === 3 && counts[1] === 2) return COMBINATIONS.greenhouse;
+      if (sameFamilyFive) return COMBINATIONS.flowerbed;
+      if (straightFive) return COMBINATIONS.vine;
+      if (counts[0] >= 3) return COMBINATIONS.three;
+      if (counts.filter((count) => count >= 2).length >= 2) return COMBINATIONS.twin;
+      if (counts[0] >= 2) return COMBINATIONS.pair;
+      return COMBINATIONS.lone;
     }
 
-    function calculateHandScore(cards) {
-      const cardPoints = cards.reduce((sum, card) => sum + getEffectivePoints(card), 0);
+    function applyRelics(cards, combination) {
+      let chipBonus = 0;
+      let multiplierBonus = 0;
+      const notes = [];
+      const owned = new Set(state.relics.map((relic) => relic.id));
+
+      const chipRelics = [
+        ["sunstone", "bloom", "Sunstone"],
+        ["rain_jar", "leaf", "Rain Jar"],
+        ["root_crown", "root", "Root Crown"],
+        ["spore_lantern", "fungus", "Spore Lantern"]
+      ];
+      chipRelics.forEach(([id, family, name]) => {
+        if (!owned.has(id)) return;
+        const bonus = cards.filter((card) => card.family === family).length * 3;
+        if (bonus > 0) {
+          chipBonus += bonus;
+          notes.push(`${name} +${bonus}`);
+        }
+      });
+
+      if (owned.has("fossil_seed") && ["VINE RUN", "WILD GROVE"].includes(combination.name)) {
+        chipBonus += 20;
+        notes.push("Fossil Seed +20");
+      }
+      if (owned.has("amber_resin") && cards.length === 5) {
+        multiplierBonus += 1;
+        notes.push("Amber Resin +1 mult");
+      }
+      if (owned.has("mycelium_knot") && new Set(cards.map((card) => card.family)).size >= 3) {
+        multiplierBonus += 0.5;
+        notes.push("Mycelium Knot +0.5 mult");
+      }
+      if (owned.has("glass_dewdrop") && combination.name === "FLOWERBED") {
+        multiplierBonus += 0.5;
+        notes.push("Glass Dewdrop +0.5 mult");
+      }
+      return { chipBonus, multiplierBonus, notes };
+    }
+
+    function calculateScore(cards) {
       const combination = evaluateCombination(cards);
-      const score = Math.floor((cardPoints + combination.bonus) * combination.multiplier);
-      return { cardPoints, combination, score };
+      const cardChips = cards.reduce((sum, card) => sum + card.rank, 0);
+      const relic = applyRelics(cards, combination);
+      const chips = combination.baseChips + cardChips + relic.chipBonus;
+      const multiplier = combination.baseMult + relic.multiplierBonus;
+      const score = Math.floor(chips * multiplier);
+      return {
+        combination,
+        cardChips,
+        relicBonusChips: relic.chipBonus,
+        relicBonusMult: relic.multiplierBonus,
+        relicNotes: relic.notes,
+        chips,
+        multiplier,
+        score
+      };
     }
 
     function playHand() {
-      if (state.screen !== "game" || state.busy || state.handsLeft <= 0 || state.selectedIds.size < 1 || state.selectedIds.size > 5) return;
-      const played = state.hand.filter((card) => state.selectedIds.has(card.cardId));
-      const result = calculateHandScore(played);
+      if (state.screen !== "game" || state.busy || state.handsLeft <= 0 || state.selectedIds.size < 1) return;
+      const playedCards = state.hand.filter((card) => state.selectedIds.has(card.id));
+      if (playedCards.length < 1 || playedCards.length > 5) return;
+      const result = calculateScore(playedCards);
       state.busy = true;
       state.handsLeft -= 1;
-      state.roundScore += result.score;
+      state.clearingScore += result.score;
       state.runScore += result.score;
-      renderStats();
-      $("latest-result").innerHTML = `<strong>${result.combination.name} <span style="float:right">+${result.score} GP</span></strong><p>Cards: ${played.map((card) => `${card.name} (${getEffectivePoints(card)})`).join(", ")}<br>(${result.cardPoints} + ${result.combination.bonus}) × ${result.combination.multiplier.toFixed(1)} = ${result.score}</p>`;
+      state.discardPile.push(...playedCards);
+      state.flashIds = new Set(playedCards.map((card) => card.id));
+      state.selectedIds.clear();
+      updateSidebar();
+      updatePiles();
       renderHand();
-      played.forEach((card) => {
-        const element = document.querySelector(`[data-card-id="${card.cardId}"]`);
-        if (element) element.classList.add("played-flash");
-      });
+      renderScorePreview();
+      showScoringResult(result);
 
       window.setTimeout(() => {
-        const playedIds = new Set(played.map((card) => card.cardId));
-        state.hand = state.hand.filter((card) => !playedIds.has(card.cardId));
-        state.selectedIds.clear();
-        state.hand.push(...drawCards(played.length));
+        const playedIds = new Set(playedCards.map((card) => card.id));
+        state.hand = state.hand.filter((card) => !playedIds.has(card.id));
+        state.hand.push(...drawCards(playedCards.length));
+        state.flashIds.clear();
         state.busy = false;
         renderGame();
-
-        if (state.roundScore >= ROUNDS[state.roundIndex].target) {
-          winRound();
+        if (state.clearingScore >= CLEARINGS[state.clearingIndex].target) {
+          completeClearing();
         } else if (state.handsLeft === 0) {
           endRun("failure");
         }
-      }, 460);
+      }, 520);
     }
 
     function discardCards() {
-      if (state.screen !== "game" || state.busy || state.discardsLeft <= 0 || state.selectedIds.size < 1 || state.selectedIds.size > 3) return;
+      if (state.screen !== "game" || state.busy || state.discardsLeft <= 0 || state.selectedIds.size < 1 || state.selectedIds.size > 5) return;
       const discardedIds = new Set(state.selectedIds);
-      const discardedCount = discardedIds.size;
-      state.hand = state.hand.filter((card) => !discardedIds.has(card.cardId));
-      state.selectedIds.clear();
+      const discarded = state.hand.filter((card) => discardedIds.has(card.id));
+      state.discardPile.push(...discarded);
+      state.hand = state.hand.filter((card) => !discardedIds.has(card.id));
       state.discardsLeft -= 1;
-      state.hand.push(...drawCards(discardedCount));
-      $("latest-result").innerHTML = `<strong>Fresh growth</strong><p>${discardedCount} plant${discardedCount === 1 ? "" : "s"} returned to the soil. No Growth Points earned.</p>`;
+      state.selectedIds.clear();
+      state.hand.push(...drawCards(discarded.length));
+      $("last-result").textContent = `${discarded.length} card${discarded.length === 1 ? "" : "s"} composted. No Growth Points earned.`;
       renderGame();
     }
 
-    function applyRelicEffects() {
-      renderRelics();
+    function renderScorePreview() {
+      const cards = state.hand.filter((card) => state.selectedIds.has(card.id));
+      const chips = $("preview-chips");
+      const multiplier = $("preview-mult");
+      const total = $("preview-total");
+      const combo = $("combo-preview");
+      const detail = $("preview-detail");
+      if (cards.length === 0) {
+        chips.textContent = "0";
+        multiplier.textContent = "1.0";
+        total.textContent = "0";
+        combo.textContent = "SELECT PLANTS";
+        detail.textContent = "Choose 1–5 cards to see their pattern.";
+        return;
+      }
+      const result = calculateScore(cards);
+      chips.textContent = result.chips;
+      multiplier.textContent = result.multiplier.toFixed(1);
+      total.textContent = result.score;
+      combo.textContent = result.combination.name;
+      const relicText = result.relicNotes.length ? ` · ${result.relicNotes.join(" / ")}` : "";
+      detail.textContent = `${result.combination.baseChips} base + ${result.cardChips} rank + ${result.relicBonusChips} relic chips${relicText}`;
+    }
+
+    function showScoringResult(result) {
+      const bonusText = result.relicNotes.length ? ` · ${result.relicNotes.join(" / ")}` : "";
+      $("last-result").innerHTML =
+        `<strong>${result.combination.name}</strong> · ` +
+        `${result.combination.baseChips} base + ${result.cardChips} rank + ${result.relicBonusChips} relic chips · ` +
+        `×${result.combination.baseMult.toFixed(1)}${result.relicBonusMult ? ` + ${result.relicBonusMult.toFixed(1)} relic mult` : ""}` +
+        `${bonusText} = <strong>${result.score} GP</strong>`;
+      $("last-result").classList.remove("flash");
+      void $("last-result").offsetWidth;
+      $("last-result").classList.add("flash");
+    }
+
+    function completeClearing() {
+      state.busy = true;
+      const clearing = CLEARINGS[state.clearingIndex];
+      if (state.clearingIndex === CLEARINGS.length - 1) {
+        endRun("victory");
+        return;
+      }
+      state.relicChoices = generateRelicChoices();
+      $("reward-kicker").textContent = `CLEARING ${state.clearingIndex + 1} RESTORED`;
+      $("reward-title").textContent = "A new relic takes root";
+      $("reward-summary").textContent = `${clearing.name}: ${state.clearingScore} / ${clearing.target} Growth Points. Choose one relic for the journey ahead.`;
+      renderRelicChoices();
+      showScreen("reward");
     }
 
     function generateRelicChoices() {
       const available = RELICS.filter((relic) => !state.relics.some((owned) => owned.id === relic.id));
-      shuffleDeck(available);
-      return available.slice(0, 2);
-    }
-
-    function winRound() {
-      state.busy = true;
-      state.pendingChoices = generateRelicChoices();
-      $("relic-round-caption").textContent = `${ROUNDS[state.roundIndex].name} · ${state.roundScore} / ${ROUNDS[state.roundIndex].target} GP`;
-      $("relic-screen-title").textContent = state.roundIndex === ROUNDS.length - 1 ? "One last gift for the grove" : "Choose a Nature Relic";
-      $("relic-prompt").textContent = state.relics.length >= 3
-        ? "Your satchel is full. Choose a new relic, then choose one to replace."
-        : "Keep one close; its gift lasts for the rest of this run.";
-      renderRelicChoices();
-      showScreen("relic");
+      return shuffleDeck(available).slice(0, 2);
     }
 
     function chooseRelic(relicId) {
-      const chosen = state.pendingChoices.find((relic) => relic.id === relicId);
-      if (!chosen) return;
-      state.pendingRelic = chosen;
-      if (state.relics.length >= 3) {
-        renderReplacementChoices();
-      } else {
-        state.relics.push(chosen);
-        finishRelicSelection();
-      }
-    }
-
-    function replaceRelic(relicId) {
-      const index = state.relics.findIndex((relic) => relic.id === relicId);
-      if (index < 0 || !state.pendingRelic) return;
-      state.relics.splice(index, 1, state.pendingRelic);
-      state.pendingRelic = null;
-      finishRelicSelection();
-    }
-
-    function finishRelicSelection() {
-      applyRelicEffects();
-      if (state.roundIndex === ROUNDS.length - 1) {
-        endRun("victory");
-      } else {
-        startRound(state.roundIndex + 1);
-      }
+      const relic = state.relicChoices.find((choice) => choice.id === relicId);
+      if (!relic || state.relics.some((owned) => owned.id === relic.id) || state.relics.length >= 5) return;
+      state.relics.push(relic);
+      state.relicChoices = [];
+      startClearing(state.clearingIndex + 1);
     }
 
     function endRun(outcome) {
       state.busy = false;
-      const previousBest = Number(localStorage.getItem("wildgrove-best-score") || 0);
-      const previousRound = Number(localStorage.getItem("wildgrove-best-round") || 0);
-      localStorage.setItem("wildgrove-best-score", String(Math.max(previousBest, state.runScore)));
-      localStorage.setItem("wildgrove-best-round", String(Math.max(previousRound, state.maxRoundReached)));
-      $("end-eyebrow").textContent = outcome === "victory" ? "The grove is thriving" : "The clearing grows quiet";
-      $("end-title").textContent = outcome === "victory" ? "GROVE RESTORED" : "GAME OVER";
-      $("restart-button").textContent = outcome === "victory" ? "PLAY AGAIN" : "RESTART";
-      if (outcome === "victory") {
-        $("end-details").innerHTML = `<p>All five clearings are flourishing.</p><p><strong>${state.runScore} total Growth Points</strong></p><p class="small">Nature Relics: ${state.relics.length ? state.relics.map((relic) => relic.name).join(" · ") : "None"}</p>`;
-      } else {
-        $("end-details").innerHTML = `<p>Your growth ran short in <strong>${ROUNDS[state.roundIndex].name}</strong>.</p><p>Final run score: <strong>${state.runScore} Growth Points</strong></p><p>Best clearing reached: <strong>${state.maxRoundReached} / 5</strong></p>`;
-      }
+      const bestScore = Number(localStorage.getItem("wildgrove-best-score") || 0);
+      const bestClearing = Number(localStorage.getItem("wildgrove-best-clearing") || 0);
+      localStorage.setItem("wildgrove-best-score", String(Math.max(bestScore, state.runScore)));
+      localStorage.setItem("wildgrove-best-clearing", String(Math.max(bestClearing, state.maxClearingReached)));
+      $("end-kicker").textContent = outcome === "victory" ? "THE SIX CLEARINGS ARE ONE" : "THE WILD HAS GROWN QUIET";
+      $("end-title").textContent = outcome === "victory" ? "GROVE RESTORED" : "RUN ENDED";
+      $("end-summary").textContent = outcome === "victory"
+        ? "Every clearing is alive again. Your hand has found its way home."
+        : `The plants ran short in ${CLEARINGS[state.clearingIndex].name}. Gather another hand and return.`;
+      $("end-run-score").textContent = `${state.runScore} GP`;
+      $("end-best-clearing").textContent = `Highest clearing reached: ${state.maxClearingReached} / 6`;
+      $("end-relics").innerHTML = state.relics.length
+        ? state.relics.map((relic) => `<span class="end-relic-chip">${relic.name}</span>`).join("")
+        : `<span class="mono-muted">No relics collected this run.</span>`;
+      $("restart-button").textContent = outcome === "victory" ? "PLAY AGAIN" : "RESTART RUN";
       showScreen("end");
     }
 
     function renderGame() {
-      $("round-name").textContent = `Round ${state.roundIndex + 1} — ${ROUNDS[state.roundIndex].name}`;
-      renderStats();
-      renderRelics();
+      renderSidebar();
+      renderRelicSlots();
       renderHand();
+      renderScorePreview();
+      updatePiles();
     }
 
-    function renderStats() {
-      const target = ROUNDS[state.roundIndex].target;
-      $("round-score").textContent = state.roundScore;
-      $("target-score").textContent = target;
-      $("run-score").textContent = state.runScore;
-      $("hands-left").textContent = `${state.handsLeft} hand${state.handsLeft === 1 ? "" : "s"}`;
-      $("discards-left").textContent = `${state.discardsLeft} discard${state.discardsLeft === 1 ? "" : "s"}`;
-      $("score-fill").style.width = `${Math.min(100, (state.roundScore / target) * 100)}%`;
-      $("deck-count").textContent = `${state.hand.length} card${state.hand.length === 1 ? "" : "s"} in hand · ${state.drawPile.length} to draw`;
+    function renderSidebar() {
+      const clearing = CLEARINGS[state.clearingIndex];
+      $("clearing-count").textContent = `${String(state.clearingIndex + 1).padStart(2, "0")} / 06`;
+      $("clearing-name").textContent = clearing.name;
+      $("target-score").textContent = clearing.target;
+      $("clearing-score").textContent = state.clearingScore;
+      $("run-score").textContent = `${state.runScore} GP`;
+      $("top-run-score").textContent = state.runScore;
+      $("boss-badge").classList.toggle("visible", Boolean(clearing.boss));
+      const percentage = Math.min(100, (state.clearingScore / clearing.target) * 100);
+      $("progress-fill").style.width = `${percentage}%`;
+      const progress = $("progress-fill").parentElement;
+      progress.setAttribute("aria-valuemax", clearing.target);
+      progress.setAttribute("aria-valuenow", state.clearingScore);
+      $("hands-left").textContent = state.handsLeft;
+      $("discards-left").textContent = state.discardsLeft;
+      renderPips($("hands-pips"), state.handsLeft, state.clearingIndex === 5 ? 3 : 4);
+      renderPips($("discards-pips"), state.discardsLeft, state.clearingIndex === 2 || state.clearingIndex === 5 ? 2 : 3);
     }
 
-    function renderRelics() {
-      const container = $("relic-list");
-      if (state.relics.length === 0) {
-        container.innerHTML = `<span class="empty-note">No relics yet. Earn one after this clearing.</span>`;
-        return;
+    function renderPips(container, remaining, total) {
+      container.innerHTML = Array.from({ length: total }, (_, index) => `<span class="pip${index < remaining ? " lit" : ""}"></span>`).join("");
+    }
+
+    function renderRelicSlots() {
+      const container = $("relic-slots");
+      container.innerHTML = "";
+      $("relic-count").textContent = `${state.relics.length} / 5`;
+      for (let index = 0; index < 5; index += 1) {
+        const relic = state.relics[index];
+        const slot = document.createElement("div");
+        slot.className = `relic-slot${relic ? " owned" : " empty"}`;
+        if (!relic) {
+          slot.innerHTML = `<span class="slot-index">SLOT ${index + 1}</span>`;
+        } else {
+          slot.setAttribute("tabindex", "0");
+          slot.setAttribute("role", "img");
+          slot.setAttribute("aria-label", `${relic.name}: ${relic.description}`);
+          slot.innerHTML = `<canvas class="relic-art" width="48" height="48" aria-hidden="true"></canvas><span><strong class="relic-slot-name">${relic.name}</strong><span class="relic-short">${relic.short}</span></span><span class="relic-tooltip">${relic.description}</span>`;
+          drawRelicArt(slot.querySelector("canvas"), relic.art);
+        }
+        container.appendChild(slot);
       }
-      container.innerHTML = state.relics.map((relic) => `<span class="relic-chip" title="${relic.description}">${relic.name}</span>`).join("");
     }
 
     function renderHand() {
       const container = $("card-hand");
       container.innerHTML = "";
       state.hand.forEach((card) => {
-        const element = document.createElement("button");
-        element.type = "button";
-        element.className = `plant-card${state.selectedIds.has(card.cardId) ? " selected" : ""}`;
-        element.dataset.cardId = card.cardId;
-        element.setAttribute("aria-pressed", String(state.selectedIds.has(card.cardId)));
-        element.disabled = state.busy;
-        element.innerHTML = `<canvas class="plant-art" width="64" height="48" aria-hidden="true"></canvas><span class="card-name">${card.name}</span><span class="card-family">${card.family}</span><span class="card-points">✦ ${getEffectivePoints(card)} GP</span>`;
-        element.addEventListener("click", () => selectCard(card.cardId));
-        container.appendChild(element);
-        drawPlantArt(element.querySelector("canvas"), card.id);
+        const family = FAMILIES.find((item) => item.id === card.family);
+        const selected = state.selectedIds.has(card.id);
+        const relicAddsChips = state.relics.some((relic) => relic.family === card.family);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `playing-card family-${card.family}${selected ? " selected" : ""}${state.flashIds.has(card.id) ? " scoring" : ""}`;
+        button.setAttribute("aria-pressed", String(selected));
+        button.setAttribute("aria-label", `${family.name} ${card.rank}${relicAddsChips ? ", receives 3 relic bonus chips" : ""}`);
+        button.disabled = state.busy;
+        button.innerHTML =
+          `<span class="card-topline"><strong class="card-rank">${card.rank}</strong><span class="card-family-mini">${family.short}</span></span>` +
+          `<canvas class="plant-art" width="84" height="80" aria-hidden="true"></canvas>` +
+          `<span class="card-plant-name">${family.plant} · ${card.rank}</span>` +
+          `<span class="card-family-name">${family.name.toUpperCase()}</span>` +
+          `${relicAddsChips ? `<span class="card-relic-mark">+3</span>` : ""}` +
+          `<span class="card-rank-bottom" aria-hidden="true">${card.rank}</span>`;
+        button.addEventListener("click", () => selectCard(card.id));
+        container.appendChild(button);
+        drawFamilyArt(button.querySelector("canvas"), card.family, card.rank);
       });
-      const count = state.selectedIds.size;
-      $("selection-label").textContent = `${count} / 5 selected${count > 0 && count <= 3 ? ` · discard up to ${3 - count} more` : ""}`;
-      $("play-button").disabled = state.busy || count < 1 || state.handsLeft <= 0;
-      $("discard-button").disabled = state.busy || count < 1 || count > 3 || state.discardsLeft <= 0;
-      $("play-button").textContent = state.busy ? "GROWING…" : "PLAY HAND";
+      $("hand-count").textContent = `${state.hand.length} PLANTS · ${state.drawPile.length} IN DRAW PILE`;
+      const selectedCount = state.selectedIds.size;
+      $("selected-count").innerHTML = `<strong>${selectedCount}</strong> / 5`;
+      $("play-button").disabled = state.busy || state.handsLeft <= 0 || selectedCount === 0;
+      $("discard-button").disabled = state.busy || state.discardsLeft <= 0 || selectedCount === 0 || selectedCount > 5;
+    }
+
+    function updateSidebar() {
+      renderSidebar();
+    }
+
+    function updatePiles() {
+      $("draw-count").textContent = state.drawPile.length;
+      $("discard-count").textContent = state.discardPile.length;
     }
 
     function renderRelicChoices() {
-      const area = $("relic-choice-area");
-      area.innerHTML = `<div class="choice-cards">${state.pendingChoices.map((relic) => `<button class="relic-choice" type="button" data-relic-id="${relic.id}"><strong>${relic.name}</strong><span>${relic.description}</span></button>`).join("")}</div>`;
-      area.querySelectorAll("[data-relic-id]").forEach((button) => button.addEventListener("click", () => chooseRelic(button.dataset.relicId)));
+      const container = $("relic-choices");
+      container.innerHTML = "";
+      state.relicChoices.forEach((relic) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "relic-choice";
+        button.innerHTML = `<canvas width="76" height="76" aria-hidden="true"></canvas><span><strong>${relic.name}</strong><span>${relic.description}</span></span>`;
+        button.addEventListener("click", () => chooseRelic(relic.id));
+        container.appendChild(button);
+        drawRelicArt(button.querySelector("canvas"), relic.art);
+      });
     }
 
-    function renderReplacementChoices() {
-      $("relic-screen-title").textContent = `Replace a relic with ${state.pendingRelic.name}`;
-      $("relic-prompt").textContent = "Choose one relic in your satchel to let go.";
-      const area = $("relic-choice-area");
-      area.innerHTML = `<div class="replace-grid">${state.relics.map((relic) => `<button class="replace-choice" type="button" data-replace-id="${relic.id}"><strong>${relic.name}</strong><span>${relic.description}</span></button>`).join("")}</div>`;
-      area.querySelectorAll("[data-replace-id]").forEach((button) => button.addEventListener("click", () => replaceRelic(button.dataset.replaceId)));
+    function sortByRank() {
+      const order = new Map(FAMILIES.map((family, index) => [family.id, index]));
+      state.hand.sort((a, b) => a.rank - b.rank || order.get(a.family) - order.get(b.family));
+      renderHand();
     }
 
-    function drawPlantArt(canvas, plantId) {
+    function sortByFamily() {
+      state.hand.sort((a, b) => FAMILY_ORDER.get(a.family) - FAMILY_ORDER.get(b.family) || a.rank - b.rank);
+      renderHand();
+    }
+
+    function drawFamilyArt(canvas, familyId, rank) {
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       ctx.scale(4, 4);
-      const pixel = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
-      const ground = "#b9ad82";
-      const leaf = "#47724a";
-      const lightLeaf = "#6f8b50";
-      const darkLeaf = "#31583d";
-      pixel(2, 10, 12, 1, ground);
-      if (plantId === "daisy" || plantId === "sunflower") {
-        const sunflower = plantId === "sunflower";
-        pixel(7, 5, 2, 5, "#4d7545");
-        pixel(5, 7, 3, 1, leaf);
-        pixel(8, 8, 3, 1, lightLeaf);
-        if (sunflower) {
-          pixel(5, 1, 6, 4, "#d9a83f");
-          pixel(6, 0, 4, 6, "#e5bd51");
-          pixel(7, 2, 2, 2, "#6d4930");
-          pixel(4, 6, 2, 1, "#4f3729");
-        } else {
-          pixel(6, 2, 4, 3, "#f5ead0");
-          pixel(5, 3, 6, 2, "#fff6df");
-          pixel(7, 3, 2, 2, "#edc653");
+      const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+      const backgrounds = { bloom: "#f5d6c6", leaf: "#d7e1bc", root: "#d8c29d", fungus: "#e1cdd9" };
+      px(0, 0, 21, 20, backgrounds[familyId]);
+      px(0, 15, 21, 5, "#a89a70");
+
+      if (familyId === "bloom") {
+        px(10, 7, 2, 10, "#46784a");
+        px(7, 12, 4, 2, "#5c9252");
+        px(11, 14, 4, 2, "#6d9a51");
+        const petal = rank % 2 ? "#e78a97" : "#f1c74f";
+        px(7, 3, 8, 2, petal);
+        px(6, 5, 10, 3, petal);
+        px(8, 8, 7, 2, petal);
+        px(9, 5, 4, 4, "#eebc50");
+        px(10, 6, 2, 2, "#885333");
+        if (rank >= 6) {
+          px(4, 8, 2, 2, "#eaa3a3");
+          px(15, 3, 2, 2, "#f2cb5e");
         }
-      } else if (plantId === "fern") {
-        pixel(7, 3, 2, 7, darkLeaf);
-        [[5,3],[3,4],[5,5],[3,6],[5,7],[9,2],[9,4],[9,6],[9,8]].forEach(([x,y]) => pixel(x,y,3,1,leaf));
-        [[4,3],[6,4],[4,5],[6,6],[4,7],[8,2],[8,4],[8,6],[8,8]].forEach(([x,y]) => pixel(x,y,2,1,lightLeaf));
-      } else if (plantId === "moss") {
-        pixel(4, 6, 8, 4, darkLeaf);
-        pixel(3, 7, 10, 2, leaf);
-        pixel(5, 5, 6, 2, lightLeaf);
-        pixel(6, 4, 2, 2, "#829457");
-        pixel(10, 5, 2, 2, "#789052");
-        pixel(5, 7, 1, 1, "#9dad61");
-      } else if (plantId === "oak") {
-        pixel(7, 5, 3, 5, "#78563a");
-        pixel(5, 7, 2, 1, "#98704a");
-        pixel(4, 2, 8, 4, darkLeaf);
-        pixel(3, 3, 10, 3, leaf);
-        pixel(5, 1, 6, 5, "#66864c");
-        pixel(6, 2, 2, 1, "#8ca35a");
-        pixel(10, 3, 2, 1, "#839b53");
-      } else if (plantId === "mushroom") {
-        pixel(6, 6, 4, 4, "#e7d8b5");
-        pixel(5, 5, 6, 2, "#d6c499");
-        pixel(3, 3, 10, 3, "#a84f43");
-        pixel(5, 2, 6, 1, "#bd6551");
-        pixel(6, 3, 1, 1, "#f4e4c4");
-        pixel(10, 4, 1, 1, "#f4e4c4");
-        pixel(7, 7, 1, 1, "#c2b28f");
+      } else if (familyId === "leaf") {
+        px(10, 3, 2, 14, "#446b43");
+        for (let y = 4; y <= 13; y += 3) {
+          const spread = Math.max(2, 8 - Math.floor((y - 4) / 3));
+          px(10 - spread, y, spread, 2, y % 2 ? "#658d50" : "#7ba15c");
+          px(12, y - 1, spread, 2, y % 2 ? "#7ba15c" : "#658d50");
+        }
+        px(8, 3, 5, 2, "#88a95c");
+        px(5, 8, 3, 1, "#aec079");
+      } else if (familyId === "root") {
+        px(9, 7, 4, 9, "#805938");
+        px(7, 11, 3, 2, "#986b42");
+        px(12, 12, 3, 2, "#986b42");
+        px(3, 4, 14, 5, "#426743");
+        px(5, 2, 11, 5, "#59804c");
+        px(7, 1, 7, 3, "#799354");
+        px(10, 15, 2, 3, "#9d7046");
+        if (rank >= 6) {
+          px(4, 9, 3, 2, "#71924f");
+          px(14, 9, 3, 2, "#71924f");
+        }
+      } else {
+        px(8, 9, 6, 7, "#e8d8b8");
+        px(7, 8, 8, 2, "#d5c19b");
+        px(4, 5, 14, 4, rank % 2 ? "#b95850" : "#936b94");
+        px(6, 3, 10, 3, rank % 2 ? "#d27667" : "#aa82a7");
+        px(9, 2, 5, 2, rank % 2 ? "#df8b72" : "#b998ae");
+        px(7, 5, 2, 1, "#f7e9c9");
+        px(14, 6, 2, 1, "#f7e9c9");
+        px(10, 10, 1, 2, "#bba98b");
+      }
+      px(2, 17, 3, 1, "#71834d");
+      px(16, 17, 3, 1, "#71834d");
+      ctx.restore();
+    }
+
+    function drawRelicArt(canvas, relicId) {
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(canvas.width / 12, canvas.height / 12);
+      const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+      px(0, 0, 12, 12, "#1c3425");
+      if (relicId === "sunstone") {
+        px(4, 1, 4, 1, "#ffe68a"); px(2, 3, 8, 6, "#e9ae43"); px(3, 4, 6, 4, "#fff0a0"); px(4, 10, 4, 1, "#a86b32"); px(1, 5, 1, 2, "#ffe68a"); px(10, 5, 1, 2, "#ffe68a");
+      } else if (relicId === "rain_jar") {
+        px(4, 1, 4, 1, "#ead19b"); px(3, 3, 6, 1, "#83b5ac"); px(2, 4, 8, 5, "#61998d"); px(3, 9, 6, 2, "#416f67"); px(4, 5, 2, 3, "#c8e3cc"); px(5, 2, 2, 1, "#cfb878");
+      } else if (relicId === "root_crown") {
+        px(2, 3, 2, 2, "#dbb86a"); px(5, 1, 2, 4, "#f0d47a"); px(8, 3, 2, 2, "#dbb86a"); px(2, 5, 8, 2, "#9b713f"); px(3, 7, 2, 4, "#8c633e"); px(7, 7, 2, 4, "#8c633e"); px(5, 7, 2, 3, "#a77b47");
+      } else if (relicId === "spore_lantern") {
+        px(5, 6, 3, 4, "#e9d8b7"); px(4, 5, 5, 2, "#c56858"); px(3, 3, 7, 3, "#a94e4a"); px(5, 2, 4, 1, "#d27965"); px(4, 4, 1, 1, "#f4e3bf"); px(8, 4, 1, 1, "#f4e3bf"); px(5, 10, 4, 1, "#e3c66e"); px(6, 11, 2, 1, "#dcae4e");
+      } else if (relicId === "amber_resin") {
+        px(4, 1, 5, 2, "#edc75e"); px(2, 3, 8, 5, "#c88737"); px(3, 8, 6, 2, "#aa6630"); px(4, 4, 4, 3, "#f9df81"); px(5, 5, 2, 2, "#fff0af");
+      } else if (relicId === "mycelium_knot") {
+        px(5, 1, 2, 10, "#d6cda3"); px(1, 5, 10, 2, "#d6cda3"); px(3, 3, 2, 2, "#9baa70"); px(7, 3, 2, 2, "#b97468"); px(3, 7, 2, 2, "#b97468"); px(7, 7, 2, 2, "#9baa70"); px(5, 5, 2, 2, "#f0d47a");
+      } else if (relicId === "fossil_seed") {
+        px(4, 2, 4, 1, "#e4d2a3"); px(2, 4, 8, 5, "#b8a477"); px(3, 9, 6, 1, "#84734f"); px(4, 5, 4, 2, "#e8d8ae"); px(5, 7, 2, 1, "#698150");
+      } else {
+        px(5, 1, 2, 2, "#c9e6d9"); px(3, 3, 6, 2, "#a6d7cd"); px(2, 5, 8, 3, "#d9eee0"); px(3, 8, 6, 2, "#9fc9c5"); px(5, 10, 2, 1, "#78a8a3"); px(5, 4, 2, 3, "#fff6cf");
       }
       ctx.restore();
     }
 
-    function updateTitleRecords() {
-      $("best-score").textContent = Number(localStorage.getItem("wildgrove-best-score") || 0);
-      $("best-round").textContent = `${Number(localStorage.getItem("wildgrove-best-round") || 0)} / 5`;
+    function loadRecords() {
+      $("best-score").textContent = `${Number(localStorage.getItem("wildgrove-best-score") || 0)} GP`;
+      $("best-clearing").textContent = `${Number(localStorage.getItem("wildgrove-best-clearing") || 0)} / 6`;
     }
 
-    $("start-button").addEventListener("click", restartGame);
-    $("restart-button").addEventListener("click", restartGame);
+    $("start-button").addEventListener("click", restartRun);
+    $("restart-button").addEventListener("click", restartRun);
     $("play-button").addEventListener("click", playHand);
     $("discard-button").addEventListener("click", discardCards);
-    updateTitleRecords();
+    $("sort-rank-button").addEventListener("click", sortByRank);
+    $("sort-family-button").addEventListener("click", sortByFamily);
+    $("guide-button").addEventListener("click", () => $("guide-dialog").showModal());
+    $("close-guide-button").addEventListener("click", () => $("guide-dialog").close());
+    $("guide-dialog").addEventListener("click", (event) => {
+      if (event.target === $("guide-dialog")) $("guide-dialog").close();
+    });
+    loadRecords();
   </script>
 </body>
 </html>
