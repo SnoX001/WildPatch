@@ -615,6 +615,7 @@
           <h1>THE LIVING TABLE</h1>
           <div class="top-actions">
             <span class="top-run-score">RUN <strong id="top-run-score">0</strong> GP</span>
+            <button id="audio-toggle" class="pixel-button subtle" type="button" aria-pressed="true">SOUND ON</button>
             <button id="guide-button" class="pixel-button subtle" type="button">HAND GUIDE</button>
           </div>
         </header>
@@ -722,12 +723,12 @@
     ];
 
     const CLEARINGS = [
-      { name: "Sunlit Meadow", target: 140 },
-      { name: "Fern Hollow", target: 230 },
-      { name: "Thornkeeper's Thicket", target: 360, boss: true },
-      { name: "Mushroom Glade", target: 520 },
-      { name: "Rainroot Canopy", target: 720 },
-      { name: "Heartroot Sanctum", target: 960, boss: true }
+      { name: "Sunlit Meadow", target: 350 },
+      { name: "Fern Hollow", target: 430 },
+      { name: "Thornkeeper's Thicket", target: 540, boss: true },
+      { name: "Mushroom Glade", target: 680 },
+      { name: "Rainroot Canopy", target: 820 },
+      { name: "Heartroot Sanctum", target: 1000, boss: true }
     ];
 
     const RELICS = [
@@ -771,6 +772,11 @@
       busy: false
     };
 
+    let audioContext = null;
+    let musicTimer = null;
+    let musicStep = 0;
+    let soundEnabled = true;
+
     const $ = (id) => document.getElementById(id);
     const SCREEN_IDS = ["title-screen", "game-screen", "reward-screen", "end-screen"];
     const FAMILY_ORDER = new Map(FAMILIES.map((family, index) => [family.id, index]));
@@ -778,6 +784,75 @@
     function showScreen(name) {
       state.screen = name;
       SCREEN_IDS.forEach((id) => $(id).classList.toggle("active", id === `${name}-screen`));
+    }
+
+    function ensureAudio() {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioContext) audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") void audioContext.resume();
+      startMusic();
+    }
+
+    function playTone(frequency, duration = 0.1, waveform = "triangle", volume = 0.025, delay = 0) {
+      if (!soundEnabled || !audioContext) return;
+      const startAt = audioContext.currentTime + delay;
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = waveform;
+      oscillator.frequency.setValueAtTime(frequency, startAt);
+      envelope.gain.setValueAtTime(0.0001, startAt);
+      envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.015);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      oscillator.connect(envelope);
+      envelope.connect(audioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + 0.02);
+    }
+
+    function startMusic() {
+      if (!soundEnabled || !audioContext || musicTimer !== null) return;
+      const melody = [196, 246.94, 293.66, 246.94, 220, 261.63, 329.63, 261.63];
+      musicTimer = window.setInterval(() => {
+        if (!soundEnabled || !audioContext) return;
+        const note = melody[musicStep % melody.length];
+        playTone(note, 0.28, "sine", 0.008);
+        if (musicStep % 4 === 0) playTone(note / 2, 0.34, "triangle", 0.006);
+        musicStep += 1;
+      }, 380);
+    }
+
+    function playSound(effect) {
+      if (!soundEnabled || !audioContext) return;
+      const notes = {
+        select: [523],
+        play: [392, 523, 659],
+        discard: [330, 247],
+        relic: [523, 659, 784],
+        clear: [392, 494, 587, 784],
+        victory: [392, 494, 587, 784, 988],
+        failure: [294, 247, 196, 147]
+      }[effect] || [];
+      notes.forEach((note, index) => {
+        playTone(note, effect === "select" ? 0.045 : 0.13, effect === "select" ? "square" : "triangle", effect === "select" ? 0.012 : 0.022, index * 0.085);
+      });
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        ensureAudio();
+        playSound("select");
+      } else {
+        if (musicTimer !== null) {
+          window.clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        if (audioContext && audioContext.state === "running") void audioContext.suspend();
+      }
+      $("audio-toggle").textContent = `SOUND ${soundEnabled ? "ON" : "OFF"}`;
+      $("audio-toggle").setAttribute("aria-pressed", String(soundEnabled));
     }
 
     function createDeck() {
@@ -829,6 +904,8 @@
     }
 
     function restartRun() {
+      ensureAudio();
+      playSound("play");
       state.clearingIndex = 0;
       state.clearingScore = 0;
       state.runScore = 0;
@@ -848,12 +925,14 @@
 
     function selectCard(cardId) {
       if (state.screen !== "game" || state.busy) return;
+      const wasSelected = state.selectedIds.has(cardId);
       if (state.selectedIds.has(cardId)) {
         state.selectedIds.delete(cardId);
       } else {
         if (state.selectedIds.size >= 5) return;
         state.selectedIds.add(cardId);
       }
+      playSound(wasSelected ? "discard" : "select");
       renderHand();
       renderScorePreview();
     }
@@ -946,6 +1025,7 @@
       const playedCards = state.hand.filter((card) => state.selectedIds.has(card.id));
       if (playedCards.length < 1 || playedCards.length > 5) return;
       const result = calculateScore(playedCards);
+      playSound("play");
       state.busy = true;
       state.handsLeft -= 1;
       state.clearingScore += result.score;
@@ -982,6 +1062,7 @@
       state.hand = state.hand.filter((card) => !discardedIds.has(card.id));
       state.discardsLeft -= 1;
       state.selectedIds.clear();
+      playSound("discard");
       state.hand.push(...drawCards(discarded.length));
       $("last-result").textContent = `${discarded.length} card${discarded.length === 1 ? "" : "s"} composted. No Growth Points earned.`;
       renderGame();
@@ -1025,6 +1106,7 @@
 
     function completeClearing() {
       state.busy = true;
+      playSound("clear");
       const clearing = CLEARINGS[state.clearingIndex];
       if (state.clearingIndex === CLEARINGS.length - 1) {
         endRun("victory");
@@ -1046,6 +1128,7 @@
     function chooseRelic(relicId) {
       const relic = state.relicChoices.find((choice) => choice.id === relicId);
       if (!relic || state.relics.some((owned) => owned.id === relic.id) || state.relics.length >= 5) return;
+      playSound("relic");
       state.relics.push(relic);
       state.relicChoices = [];
       startClearing(state.clearingIndex + 1);
@@ -1053,6 +1136,7 @@
 
     function endRun(outcome) {
       state.busy = false;
+      playSound(outcome === "victory" ? "victory" : "failure");
       const bestScore = Number(localStorage.getItem("wildgrove-best-score") || 0);
       const bestClearing = Number(localStorage.getItem("wildgrove-best-clearing") || 0);
       localStorage.setItem("wildgrove-best-score", String(Math.max(bestScore, state.runScore)));
@@ -1285,6 +1369,7 @@
 
     $("start-button").addEventListener("click", restartRun);
     $("restart-button").addEventListener("click", restartRun);
+    $("audio-toggle").addEventListener("click", toggleAudio);
     $("play-button").addEventListener("click", playHand);
     $("discard-button").addEventListener("click", discardCards);
     $("sort-rank-button").addEventListener("click", sortByRank);
